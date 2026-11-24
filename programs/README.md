@@ -620,3 +620,23 @@ loadの失敗時は編集中の内容を保持し、通知後に操作を続け�
 shellは139命令556 byte + 14文字列271 byte = 827 byte、editorは157命令628 byte + 15文字列337 byte = 965 byte。
 ロード14・VM経由20・入出力265ケース、再アセンブル一致と既存回帰セットを確認しました。
 [仕様](../manual/specs/045-shell-editor.md)と[解説](../manual/test-code-explanations/045-shell-editor.md)を参照してください。
+
+
+## Day 46 名前を指定する1行保存・読み込み
+
+新しい`programs/named-editor.asm` / `.bin`を直接起動します。既存shellのeditは従来のeditorを起動します。
+
+```sh
+make run-named-editor
+# set first → save a.txt → set second → save b.txt
+# load a.txt → show → load b.txt → show → quit
+make test-named-line-storage-parts test-named-line-storage
+```
+
+`save [name]` / `load [name]`で操作ごとに名前を指定します。省略時はline.txtで、直前の指定名は記憶しません。
+名前は1〜31 byte、先頭はASCII英数字、以後は英数字・`.`・`_`・`-`。パスや引用符、名前内部の空白は使えません。
+ファイルは起動時の作業ディレクトリ直下、本文は0〜63 byte。load失敗時は編集内容を保持します。
+直接上書きのため、save途中失敗時に旧ファイルが残る保証はありません。起動時は空で、自動save/loadは行いません。
+SYSCALL 9/10はR0に本文64 byte領域、R1に名前32 byte領域を受け、R0へ成功0/失敗1を返します。
+部品152・VM経由152・入出力157ケースが通過。296命令1184 byte + 16文字列366 byte = 1550 byte、末尾の次0x60E<=0x800。
+[仕様](../manual/specs/046-named-line-storage.md)と[解説](../manual/test-code-explanations/046-named-line-storage.md)を参照してください。

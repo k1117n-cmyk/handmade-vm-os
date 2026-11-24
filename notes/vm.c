@@ -4,6 +4,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "line-storage.h"
+#include "named-line-storage.h"
 #include "program-launch.h"
 
 #define MEMORY_SIZE (1024 * 1024)
@@ -265,6 +266,10 @@ static void execute(VM *vm, DecodedInst inst) {
             vm->regs[0] = save_stored_line(vm->memory, MEMORY_SIZE, vm->regs[0]);
         } else if (inst.imm == 5) {
             vm->regs[0] = load_stored_line(vm->memory, MEMORY_SIZE, vm->regs[0]);
+        } else if (inst.imm == 9) {
+            vm->regs[0] = save_named_line(vm->memory, MEMORY_SIZE, vm->regs[0], vm->regs[1]);
+        } else if (inst.imm == 10) {
+            vm->regs[0] = load_named_line(vm->memory, MEMORY_SIZE, vm->regs[0], vm->regs[1]);
         } else if (inst.imm == 6 || inst.imm == 8) {
             if (vm->is_child) {
                 vm->regs[0] = 1;

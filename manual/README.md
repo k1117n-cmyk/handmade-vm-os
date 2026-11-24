@@ -49,6 +49,7 @@
 | word-command-compare sample | 文字列比較を共通サブルーチンで行う外部プログラム | [specs/034-word-command-compare.md](specs/034-word-command-compare.md) |
 | word-command-loop sample | help / unknownの後に再入力する外部プログラム | [specs/035-word-command-loop.md](specs/035-word-command-loop.md) |
 | echoの.asm移行 | 文字列の連続配置・0x500バッファ・54ケース照合 | [specs/040-asm-echo-command.md](specs/040-asm-echo-command.md) |
+| 名前付き1行保存 | named-editorのsave/load [name]・syscall 9/10・部品152/VM152/I/O157件を確認済み | [specs/046-named-line-storage.md](specs/046-named-line-storage.md) |
 | shell / editorの分離 | edit / syscall 8・独立editor・明示save/load・shellへの復帰 | [specs/045-shell-editor.md](specs/045-shell-editor.md) |
 | 別プログラムの起動と復帰 | run / syscall 6・固定の子を独立したVM状態で同期実行・親へ復帰 | [specs/044-program-launch.md](specs/044-program-launch.md) |
 | 1行の保存・読み込み | 固定名hostファイル・syscall 4/5・0〜63 byte・失敗時の保持 | [specs/043-line-storage.md](specs/043-line-storage.md) |
@@ -76,6 +77,8 @@ Day 31 はVM起動機能の追加なので、対応するコードは `notes/vm.
 Day 32 もサンプルプログラムの追加なので、対応するコードは `tools/write-word-command-bin.c` と `programs/word-command.bin` に置きます。解説は [test-code-explanations/032-word-command.md](test-code-explanations/032-word-command.md) にあります。
 
 Day 33 もサンプルプログラムの追加です。`tools/write-word-command-subroutine-bin.c` が `programs/word-command-subroutine.bin` を生成します。解説は [test-code-explanations/033-word-command-subroutine.md](test-code-explanations/033-word-command-subroutine.md) にあります。
+
+[Day 46のテスト解説](test-code-explanations/046-named-line-storage.md)では、名前と本文の境界、失敗時保持、入力検出と検証記録を説明します。
 
 ## 使い分け
 

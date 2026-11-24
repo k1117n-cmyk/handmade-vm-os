@@ -4,7 +4,7 @@
 
 ## 再開時の段取り（最初に読む）
 
-HANDOFFを読んだら、事前相談なしに仕様案の作成まで進める。仕様案ができたら止まり、ユーザーの判断を待つ。停止条件の境界は[Codex指示書 第4節](../wp/codex指示書.md#4-止まる条件)を参照する。
+HANDOFFを読んだら、未作成の仕様案は事前相談なしに作成まで進める。仕様案が作成済みなら繰り返さず、ユーザーの判断を待つ。停止条件の境界は[Codex指示書 第4節](../wp/指示書/codex指示書.md#4-止まる条件)を参照する。
 
 Day 43の保存・読み込みは、仕様確定・部品確認・VM統合・入出力検証と、第23回の構成案・本文作成まで完了済みです。
 仕様は [specs/043-line-storage.md](specs/043-line-storage.md)、解説は [test-code-explanations/043-line-storage.md](test-code-explanations/043-line-storage.md) です。
@@ -15,11 +15,62 @@ Day 44の[別プログラム起動の仕様](specs/044-program-launch.md)に沿�
 子の終了後は親のメモリとスタックを保持し、R0に正常終了0または失敗1を返して `Command>` に戻ります。
 ユーザー報告で再監査は合格・指摘無し。明示依頼により第24回の構成案と本文を作成しました。
 
-1. 作業ツリーと下記の完了範囲を確認し、完了した実装・検証・第25回までの原稿作成を繰り返さない。
+1. 作業ツリーと下記の完了範囲を確認し、Day 46までの実装・検証・第25回までの原稿作成を繰り返さない。
 2. 第25回本文はarticles/unix-cafe-handmade-vm-25.txt、構成案はarticles/2026-11-20-vm-shell-editor-045-outline.md。記事確認の記録はwp/codex-day45-article-evidence.json、開始状態はwp/codex-day45-article-start.json、報告はwp/codex-completion-report.md。実装生ログはwp/codex-day45-evidence.json、[解説](test-code-explanations/045-shell-editor.md)を参照する。
 3. Day 43の最小仕様は確定済み。保存は直接上書きで、途中失敗時の旧ファイル保持は保証しない。
-4. Day 45のshell / editor分離は実装・検証と第25回の構成案・本文作成まで完了済み。下記の完了記録と仕様カード045を参照し、同じ作業を繰り返さない。2026-11-20時点で第25回は未公開下書き。次の機能の仕様確定と実装への着手はユーザーの指定に従う。仮想ディスク、任意ファイル名、複数行、画面制御、引用符の解釈、複数引数は後に回す。
+4. 2026-11-24、[仕様046](specs/046-named-line-storage.md)の推奨案一式はMuse経由で承認済みであると、ユーザーが本伝達で確認した。段階I・Day 46の名前付き保存は部品確認・VM統合・入出力検証まで完了した。下記の完了記録を参照し、仕様案作成・実装を繰り返さない。第26回原稿は未作成。次は実装の監査結果確認。次機能Jの仕様案作成・原稿作成はその後のユーザー指定に従う。shellからの名前転送、複数行、仮想ディスク、常駐OS、画面制御、引用符・複数引数はDay 46の対象外。
 5. 第23回と第24回はともに未公開下書きのまま。公開・コミット・完了済みの過去原稿の再編集は未実施。
+
+## Day 46名前付き保存の実装・検証完了（2026-11-24）
+
+仕様046の推奨案一式は2026-11-24にMuse経由で承認済みであると、ユーザーが本伝達で確認した。仕様を確定し、部品152ケースを確認してからVMのSYSCALL 9/10へ統合した。
+VM経由の同じ152ケースと、新named-editorの入出力157ケースが通過。名前1〜31 byte、名前なしline.txt、本文0〜63 byte、失敗時保持、直接上書きを実装。
+新named-editorは直接またはmonitorから起動し、旧shellのeditと旧editorは保持する。親子への引数転送は追加していない。
+監査修正後は296命令1184 byte＋16文字列366 byte＝1550 byte、末尾の次0x60E<=0x800。入力0x800、名前0x840、編集0x900、状態0xA00/0xA01。
+再アセンブル一致・保存本文一致、旧ソース/テスト/サンプル89ファイルの開始時SHA-256保持を確認。第25回本文も保持。
+既存のDay 45回帰セット全体、自己テスト、既存cmpは実装時の確認記録。別ビルドVMとMakefile通常入口は、条件付き合格後の最終状態で2026-11-24に再実行して通過した（wp/codex-day46-conditional-log-04.txt / 05.txt）。
+最初のビルドのhelp文字列長を修正し、失敗ログも保存。最初のI/O失敗を入力ベクトルの誤りとした前の扱いは撤回し、元仕様に合わせて60空白＋save aをファイル操作失敗として実装・テストを修正した。詳細は[仕様](specs/046-named-line-storage.md)と[解説](test-code-explanations/046-named-line-storage.md)。
+
+対象テストは条件付き合格後の最終状態で再実行し、部品152・VM152・I/O157件が通過した（すべて終了コード0）。独立ケースは59空白・65 byte、ループのケースは60空白・66 byteで、157件の重複なしも確認。
+対象テスト生ログはwp/codex-day46-conditional-log-03.txt、重複照合は02.txt。開始/終了時刻・実行前後のasm/binハッシュはwp/codex-day46-conditional-evidence.json。
+以下の対象テスト以外の回帰セット・自己テスト・既存cmpは監査修正前の実装時の結果であり、監査修正後に再実行したものではない。
+確認コマンド:
+
+```sh
+make test-named-line-storage-parts test-named-line-storage
+make test-shell-editor-parts all test-shell-editor test-program-launch-parts test-program-launch test-line-storage-parts test-line-storage test-line-copy test-line-editor test-command-split test-command-arguments test-small-asm test-small-asm-labels test-small-asm-strings run-asm-string test test-monitor test-echo-command test-word-command-loop test-asm-echo-command
+./handmade-vm --self-test
+cmp programs/asm-memory-call.bin programs/asm-label-call.bin
+```
+
+開始基準wp/codex-day46-start.json、コマンド・終了コード・全文wp/codex-day46-evidence.json、生ログwp/codex-day46-log-01.txt以降、報告wp/codex-completion-report.md。
+次は監査結果の確認。第26回原稿・公開・コミット、Jの仕様作成と実装は未実施。以下の仕様案記録は承認前の状態である。
+
+## 進行方針承認・Day 46名前付き保存の仕様案（2026-11-24）
+
+ユーザーがI〜Nの進行方針を承認し、その方向で進めるよう指示した。ROADMAPとarticles/ROADMAP.mdに反映し、[仕様案046](specs/046-named-line-storage.md)を作成した。進行方針と個別仕様の承認は区別する。
+推奨は別サンプルnamed-editorの直接起動、save/loadの名前1つ、1〜31 byteの制限付きASCII名、名前なしは従来のline.txt。旧shell/editorとSYSCALL 4/5/6/8は維持する。
+新SYSCALL 9/10、R0=本文/R1=名前、入力0x800・名前0x840・編集0x900・入力状態0xA00/0xA01、直接上書き等を推奨案として記載。これら11項目は案作成時点では未承認だったが、2026-11-24にMuse経由で承認済みであることをユーザーが確認した。
+既存の引数拒否を変えず、Jのshellから子への名前転送とK以降は後段へ回す。
+仕様案作成後に承認済みとなり、部品確認→VM統合→新サンプル生成・検証まで実施した。仕様046は現在、承認済み。
+2026-11-24の作業は文書のみ。コードテスト・ビルド・bin再生成・第26回原稿は実施していない。
+開始基準はwp/codex-day46-spec-start.json（前のROADMAP整理の未コミット変更を含む）、確認ログはwp/codex-day46-spec-verification.log、証拠はwp/codex-day46-spec-evidence.json、報告はwp/codex-completion-report.md。
+以下のROADMAP整理記録は進行方針承認前の状態であり、案作成を繰り返す指示ではない。
+
+## 第25回と実装を照合したROADMAP整理（2026-11-24）
+
+ユーザーの依頼で第25回本文と現行ソースを照合し、[技術ROADMAP](../ROADMAP.md)とarticles/ROADMAP.mdに未承認の進行案を記録した。
+第25回の固定editor起動・親子の独立メモリ・固定line.txtの説明は現行ソースと合っている。結びは次の機能を確約していない。本文は変更していない。
+
+推奨順は、I: editor内で名前付きsave/load → J: shellから子へ名前を渡す → K: 複数行 → L: 仮想ディスク・自作FS → M: VM上のOSサービス・起動復帰 → N: キー入力・画面編集。
+これは記事番号やDay番号の割当て、仕様承認ではない。L・Mの詳細な順序はhostとVMの責務を設計する際に見直す。
+
+次回はIだけの仕様案を作る。制限付きの名前を1つ渡す案とし、名前の文法・長さ・置き場所、名前なしsave/loadの扱い、VMからの名前と本文の渡し方、失敗時の保持を推奨案と比較案で整理する。
+本文0〜63 byte、既存line.txtとSYSCALL 4/5/6/8の約束を維持する方針。新しいsyscall番号・レジスタ・配置・上限は未決で、承認前に確定しない。
+shellのedit引数、子への引数転送、自動load、複数行、画面制御はIに含めない。仕様カード045の後回し事項はDay 45の範囲として保持する。
+2026-11-24の作業はロードマップ整理まで。新仕様カード・実装・第26回原稿は作成せず、コードテスト・ビルド・bin再生成は実施していない。
+開始状態はwp/codex-roadmap-20261124-start.json、確認記録はwp/codex-roadmap-20261124-evidence.json、報告はwp/codex-completion-report.md。
+以下は過去の完了記録であり、その中の「次」「未実施」は各日付時点の状態を表す。
 
 ## Day 45・第25回の原稿作成完了（2026-11-20）
 
@@ -701,7 +752,7 @@ CPU halted.
 
 ## articles/ の扱い
 
-articles/の扱いの正本は[Codex指示書 第3節「articles/ の扱い」](../wp/codex指示書.md#articles-の扱い)を参照してください。
+articles/の扱いの正本は[Codex指示書 第3節「articles/ の扱い」](../wp/指示書/codex指示書.md#articles-の扱い)を参照してください。
 
 ## 再開時の確認
 

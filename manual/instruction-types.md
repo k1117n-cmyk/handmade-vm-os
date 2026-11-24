@@ -111,6 +111,8 @@ RET:  inst == 0x02000000
 | `SYSCALL 5` | `type=6, op=0, imm=5` | `imm`, `R0` | syscall instruction | [specs/043-line-storage.md](specs/043-line-storage.md) |
 | `SYSCALL 6` | `type=6, op=0, imm=6` | `imm`（結果をR0へ） | syscall instruction | [specs/044-program-launch.md](specs/044-program-launch.md) |
 | `SYSCALL 8` | `type=6, op=0, imm=8` | `imm`（結果をR0へ） | syscall instruction | [specs/045-shell-editor.md](specs/045-shell-editor.md) |
+| `SYSCALL 9` | `type=6, op=0, imm=9` | `imm`, `R0`本文, `R1`名前 | syscall instruction | [specs/046-named-line-storage.md](specs/046-named-line-storage.md) |
+| `SYSCALL 10` | `type=6, op=0, imm=10` | `imm`, `R0`本文, `R1`名前 | syscall instruction | [specs/046-named-line-storage.md](specs/046-named-line-storage.md) |
 | `JUMP imm` | `type=6, op=8` | `imm` | control flow instruction | [specs/018-jump-jz.md](specs/018-jump-jz.md) |
 | `CALLI imm` | `type=6, op=9` | `imm`, `SP` | control flow instruction | [specs/020-calli-ret.md](specs/020-calli-ret.md) |
 | `JZ imm` | `type=6, op=10` | `imm`, `zero_flag` | control flow instruction | [specs/018-jump-jz.md](specs/018-jump-jz.md) |
@@ -143,6 +145,8 @@ RET:  inst == 0x02000000
 | `SYSCALL 5` | `0x60000005` | `60 00 00 05` |
 | `SYSCALL 6` | `0x60000006` | `60 00 00 06` |
 | `SYSCALL 8` | `0x60000008` | `60 00 00 08` |
+| `SYSCALL 9` | `0x60000009` | `60 00 00 09` |
+| `SYSCALL 10` | `0x6000000A` | `60 00 00 0A` |
 | `JUMP 0x10` | `0x68000010` | `68 00 00 10` |
 | `CALLI 0x20` | `0x69000020` | `69 00 00 20` |
 | `JZ 0x20` | `0x6A000020` | `6A 00 00 20` |

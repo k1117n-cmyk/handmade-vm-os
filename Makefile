@@ -24,7 +24,8 @@ ASM_PROGRAMS := \
 	programs/program-launcher.asm \
 	programs/run-child.asm \
 	programs/shell.asm \
-	programs/editor.asm
+	programs/editor.asm \
+	programs/named-editor.asm
 
 BIN_PROGRAMS := $(ASM_PROGRAMS:.asm=.bin)
 DATA_PROGRAMS := programs/echo-command.bin programs/word-command-loop.bin programs/word-command-compare.bin programs/boot-message.bin programs/line-buffer.bin programs/word-command.bin programs/word-command-subroutine.bin
@@ -33,7 +34,7 @@ DATA_PROGRAMS := programs/echo-command.bin programs/word-command-loop.bin progra
 
 all: $(VM) programs
 
-$(VM): notes/vm.c notes/line-storage.h notes/program-launch.h
+$(VM): notes/vm.c notes/line-storage.h notes/program-launch.h notes/named-line-storage.h
 	$(CC) $(CFLAGS) $< -o $@
 
 $(SMALL_ASM): tools/small-asm.c
@@ -244,3 +245,16 @@ test-shell-editor-parts:
 
 test-shell-editor: $(VM) programs/shell.bin programs/editor.bin programs/run-child.bin $(SMALL_ASM)
 	python3 tools/test-shell-editor.py ./$(VM) programs/shell.bin programs/editor.bin programs/run-child.bin ./$(SMALL_ASM)
+
+.PHONY: run-named-editor test-named-line-storage-parts test-named-line-storage
+run-named-editor: $(VM) programs/named-editor.bin
+	./$(VM) programs/named-editor.bin
+
+test-named-line-storage-parts:
+	$(CC) $(CFLAGS) notes/046-named-line-storage-test.c -o /tmp/046-named-line-storage-test
+	/tmp/046-named-line-storage-test
+
+test-named-line-storage: $(VM) programs/named-editor.bin $(SMALL_ASM)
+	$(CC) $(CFLAGS) -DNAMED_STORAGE_VM_TEST notes/046-named-line-storage-test.c -o /tmp/046-named-line-storage-vm-test
+	/tmp/046-named-line-storage-vm-test
+	python3 tools/test-named-line-storage.py ./$(VM) programs/named-editor.bin ./$(SMALL_ASM)

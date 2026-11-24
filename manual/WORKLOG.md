@@ -4,6 +4,43 @@
 
 次回再開に必要な短い情報は [HANDOFF.md](HANDOFF.md) に置きます。
 
+## Day 46名前付き保存の部品確認・VM統合・入出力検証（2026-11-24）
+
+ユーザーの継続指示を仕様案046の推奨案一式の承認として反映した。開始HEADはbdf954a5c8311b15bc8de89957c02f8c64b36bb5、文書・046案は前作業からの未コミット分。
+名前付き保存部品を新規152ケースで確認後、VMの9/10へ統合し同じ152ケースを通過。新named-editorの入出力157ケースを確認した。
+新binは296命令1184 byte＋16文字列366 byte＝1550 byte、末尾の次0x60E<=0x800。本文0〜63 byte、名前1〜31 byte、既定line.txt、直接上書き・load失敗時保持。
+最初のbuild[6]はhelp文字列1行の長さで失敗。表示を変えず2文字列に分割して[7]で生成した。
+I/O[8]ではコマンド自体を切り詰める入力にファイル操作失敗を期待したテスト入力の誤りを、名前が残る入力へ修正。期待値は維持し、切れたコマンドのUnknown commandを独立1ケース追加（予定156→157）。[9]で全件通過。
+既存回帰[1]は新header作成前から実行開始（headerは未統合）、統合後回帰[10]も通過。自己テスト[12]・既存cmp[13]、別ビルドVM[14/15]、通常入口・再アセンブル一致を確認。
+新asmのread_lineコメントを修正し[11]でbinを再生成（byteは同じ）、[15]で再アセンブル一致を確認した。
+旧ソース・旧テスト・旧サンプル89ファイルの開始時SHA-256と第25回本文を保持。旧shellのedit起動先は変更なし。
+README類・命令一覧・仕様・解説・両ROADMAP・HANDOFFへ実測を反映。原稿作成・公開・コミット、段階Jは未実施。
+開始基準wp/codex-day46-start.json、生ログwp/codex-day46-log-01.txt以降、コマンド・終了コード・全文wp/codex-day46-evidence.json、報告wp/codex-completion-report.md。
+
+## 進行方針承認・Day 46名前付き保存の仕様案（2026-11-24）
+
+ユーザーがROADMAPの進行方針I〜Nを承認し、最初の段階Iの仕様案作成へ進んだ。
+開始HEADはbdf954a5c8311b15bc8de89957c02f8c64b36bb5。開始時のROADMAP/HANDOFF/WORKLOGの差分とgit管理外の記事ROADMAPは、前の整理作業からの継続分。
+ROADMAPと記事ROADMAPを進行方針承認済みへ更新。個別仕様は未承認と明記した。
+manual/specs/046-named-line-storage.mdに11の判断事項・推奨案・別案・操作例・呼び出しと配置の案・承認後の検証条件を作成した。
+旧editorを保持し、新named-editorを直接起動する案。名前なしはline.txt、名前付きは新9/10でR0に本文、R1に名前を渡す案。
+名前制限・直接上書き・長すぎる行やNULの拒否を含む全具体案はユーザー判断待ち。
+HANDOFFとmanual索引へ作成済み仕様案を案内し、再作成せず判断を待つ段階を明記した。
+文書のみでコード・既存仕様・記事本文・テスト・binは変更せず、コードテスト・ビルド・再生成も行っていない。
+開始基準wp/codex-day46-spec-start.json、確認生ログwp/codex-day46-spec-verification.log、証拠wp/codex-day46-spec-evidence.json、報告wp/codex-completion-report.md。
+
+## 第25回と実装を照合したROADMAP整理（2026-11-24）
+
+ユーザーの依頼でarticles/unix-cafe-handmade-vm-25.txtと現行のshell/editor・host側保存/起動処理を照合した。
+開始HEADはbdf954a5c8311b15bc8de89957c02f8c64b36bb5、開始時のgit statusは変更なし。
+固定editor起動、独立した親子メモリ、固定line.txtへの1行保存という現在地は本文と一致し、本文末尾は次の機能を確約していない。
+技術ROADMAPと記事ROADMAPへ、名前付き保存、shellからの名前転送、複数行、仮想ディスク・自作FS、VM上のOSサービス、画面編集の順の未承認案を記録した。
+OSの土台を先に育てる別案と、host側サービスからVM側へ責務を移す際の設計課題も記載した。記事番号とDay番号の先行割当てはしていない。
+HANDOFFは次回の第一候補をeditor内の名前付きsave/loadの仕様案作成とし、対象と未決事項、後段へ回す事項を明記した。
+新機能の仕様承認・実装は行わず、既存仕様カードと第25回本文は変更していない。
+文書の差分・リンク・数値と開始時ハッシュの保持を確認した。文書のみのためコードテスト・ビルド・bin再生成は実施していない。
+開始状態はwp/codex-roadmap-20261124-start.json、確認記録はwp/codex-roadmap-20261124-evidence.json、報告はwp/codex-completion-report.md。
+
 ## Day 31: monitor mode
 
 追加:
