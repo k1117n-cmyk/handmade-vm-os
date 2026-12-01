@@ -1,6 +1,6 @@
 # Handmade VM Roadmap
 
-最終整理: 2026-12-01。実装の現在地はDay 46と段階J（Day 47）まで、記事本文は第27回まで作成済み（公開状況は未確認）。この技術ロードマップでは、記事番号と実装段階を区別し、実装済みの機能と今後の設計候補を分けて記録する。
+最終整理: 2026-12-01。実装の現在地と次の候補は[現在地と今後の進行方針](#current-status)にまとめる。この技術ロードマップでは、記事番号と実装段階を区別し、実装済みの機能と今後の設計候補を分けて記録する。
 
 ## Goal
 
@@ -65,6 +65,8 @@ editorはset / show / save / loadを持ち、本文は最大63 byte。毎回空�
 2026-11-24、I〜Nの進行方針と[Day 46の仕様](manual/specs/046-named-line-storage.md)を定めた。段階Iは部品確認・VM統合・named-editorの入出力検証まで完了。既存shellのeditは従来のeditorを起動し、新named-editorは直接起動する。最終監査は合格。実装を0a29aa8へコミットし、第26回の構成案と本文を作成した（未公開下書き）。2026-12-01、段階Jの[Day 47](manual/specs/047-editor-name-transfer.md)に沿って、新argument-shell/editorでの名前転送・保存/読み込み・親復帰の実装と検証を完了した。ブログの説明順は `articles/ROADMAP.md`、再開点は[HANDOFF](manual/HANDOFF.md)を参照する。
 
 <a id="第25回から先の進行方針2026-11-24承認"></a>
+
+<a id="current-status"></a>
 
 ## 現在地と今後の進行方針（2026-12-01更新）
 
@@ -337,75 +339,9 @@ C ソースをそのまま自作CPUで動かすには、次が必要になる。
 
 ## Current Target
 
-```sh
-make run-named-editor
-```
-
-set first → save a.txt → set second → save b.txt → load a.txt → show → load b.txt → show → quitを試す。
-名前なしsave/loadはline.txtで、前回の名前は記憶しない。本文は0〜63 byte、毎回空で起動し、復元は明示load。
-自動照合は`make test-named-line-storage-parts test-named-line-storage`（部品152・VM経由152・入出力157ケース）。
-[Day 46仕様](manual/specs/046-named-line-storage.md)と[解説](manual/test-code-explanations/046-named-line-storage.md)を参照。
-段階Iは2026-11-24に実装・検証完了。従来の`make run-shell`とeditも維持する。2026-12-01には段階Jも仕様確定・実装・検証まで完了し、`make run-argument-shell`のedit [name]で子へ名前を渡せる。K以降の詳細仕様と実装は今後の課題とする。
-
-現在の基本実行:
-
-```text
-handmade-vm-roadmap/
-  notes/
-    vm.c
-```
-
-実行方法:
-
-```sh
-cc notes/vm.c -o /tmp/handmade-vm
-/tmp/handmade-vm
-```
-
-引数なしではhost側monitorが起動する。
-
-```text
-Welcome to Handmade VM
->
-```
-
-内蔵テストは `--self-test` で実行する。
-
-```sh
-/tmp/handmade-vm --self-test
-```
-
-```text
-A
-VM flow complete.
-CPU halted.
-```
-
-外部バイナリの実行:
-
-```sh
-cc notes/vm.c -o /tmp/handmade-vm
-/tmp/handmade-vm programs/hello.bin
-```
-
-期待出力:
-
-```text
-A
-CPU halted.
-```
-
-`programs/hello.bin` は、`tools/write-hello-bin.c` または `tools/small-asm.c` で再生成できる。
-
-Day 24では、`SYSCALL 2` を「host標準入力から1 byte読み、`R0`へ入れる」機能として追加した。
-
-Day 25では、`SYSCALL 2` を使った最小echoプログラム `programs/echo-char.asm` と `programs/echo-char.bin` を追加した。
-
-Day 26では、新しい命令を追加せず、`>` を表示してから1文字echoする `programs/prompt-echo.asm` と `programs/prompt-echo.bin` を追加した。
-
-Day 35では、入力・比較サブルーチンを使い、help / unknown後に再入力し、quitで終了するループを追加した。その後、echo、本文分割、行編集、保存・読み込み、別プログラム起動、Day 45のshell / editor分離、Day 46の名前付き保存を経て、2026-12-01に段階J（Day 47）の名前転送まで実装・検証した。
-
-短い再開手順は [manual/HANDOFF.md](manual/HANDOFF.md) を見る。
+実装の現在地と次の候補は[現在地と今後の進行方針](#current-status)を参照する。
+VMの起動・サンプルの操作・検証手順は[programs/README](programs/README.md)にまとめる。
+作業再開時の確認は[HANDOFF](manual/HANDOFF.md)を参照する。
 
 ## Implementation Notes
 

@@ -2,6 +2,55 @@
 
 このディレクトリには、VMで読み込む小さな外部バイナリを置く。
 
+## ビルドとVMの起動
+
+以下のコマンドはリポジトリのルートディレクトリで実行します。VMと各サンプルの生成にはCコンパイラとmake、自動テストにはPython 3を使います。
+
+```sh
+make
+```
+
+`./handmade-vm`と、`programs/*.asm`から生成する`programs/*.bin`が用意されます。
+外部バイナリを実行する場合は、引数にパスを渡します。helloの実行・再生成は[下の説明](#helloasm--hellobin)を参照してください。
+
+```sh
+./handmade-vm programs/hello.bin
+```
+
+### monitor mode
+
+引数なしで起動すると、host側のmonitorで実行するバイナリを選べます。
+
+```sh
+./handmade-vm
+```
+
+```text
+Welcome to Handmade VM
+>programs/hello.bin
+A
+CPU halted.
+>quit
+Goodbye from Handmade VM
+```
+
+monitorはVM上のOSではなく、host側のCコードで外部バイナリを選ぶ入口です。
+自動確認は`make test-monitor`で行います。パイプ入力では端末の入力echoがないため、monitorの`>`とプログラム出力が同じ行に続きます。
+
+### VMの自己テスト
+
+```sh
+./handmade-vm --self-test
+```
+
+```text
+A
+VM flow complete.
+CPU halted.
+```
+
+基本の1文字コマンドループの自動確認は`make test`です。サンプルごとの入力例・期待出力・テストは各節に示します。
+
 ## hello.asm / hello.bin
 
 `hello.asm` と `hello.bin` は、外部バイナリローダー確認用の最小プログラム。
@@ -445,6 +494,7 @@ Day 34では `read_line` に加えて `string_equal` をCALLI/RETで呼ぶ。入
 
 ```sh
 make programs/word-command-compare.bin
+# help / quit / hello の3分岐を順に確認
 make run-word-command-compare
 make test-word-command-compare
 ```
@@ -464,6 +514,7 @@ Day 35はhelp / unknownの後にプロンプトへ戻り、quitで停止する�
 
 ```sh
 make programs/word-command-loop.bin
+# help、hello、quit を順に入力
 make run-word-command-loop
 make test-word-command-loop
 ```
@@ -496,6 +547,7 @@ writerは `tools/write-echo-command-bin.c`、自動テストは `tools/test-echo
 
 ```sh
 make run-asm-memory-call
+make test-small-asm
 ```
 
 実行出力は`A`、`B`、`CPU halted.`の3行です。生成のみなら`make programs/asm-memory-call.bin`。命令間の空白やコメントは配置に影響しませんが、命令を増減すると数値の呼び出し先も変更が必要です。[解説](../manual/test-code-explanations/037-small-asm-instructions.md)を参照してください。
@@ -506,6 +558,7 @@ make run-asm-memory-call
 
 ```sh
 make run-asm-label-call
+make test-small-asm test-small-asm-labels
 cmp programs/asm-memory-call.bin programs/asm-label-call.bin
 ```
 
