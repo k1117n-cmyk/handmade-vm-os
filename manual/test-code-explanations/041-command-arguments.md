@@ -31,7 +31,7 @@ compare_commandは毎回R1を0x500に戻し、先頭空白を読み飛ばして�
 
 help / quitは本文が空の場合だけ比較する。echo単独では既存read_lineでバッファを再利用して次の1行を読む。
 
-ヘルプのechoの案内は、旧版の`echo: read and print a line`から`echo [text]: print text or read a line`へ変更している。本文を同じ行へ指定する方法と省略時に次の行を読む方法を示す文言で、仕様カードへの追記後、ユーザー承認を得て確定した。
+ヘルプのechoの案内は、旧版の`echo: read and print a line`から`echo [text]: print text or read a line`へ変更している。本文を同じ行へ指定する方法と、省略時に次の行を読む方法を示している。
 
 ## 部品テストから統合テストへ
 

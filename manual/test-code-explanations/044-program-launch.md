@@ -37,7 +37,7 @@ make test-program-launch
 ```
 
 `tools/test-program-launch.py` は、新規28ケースと共通の保存・編集テスト142ケースを実行する。
-共通の `tools/test-line-storage.py` に任意の `--launcher` を追加し、承認済みのhelp追加行と親のソースを選ぶ。
+共通の `tools/test-line-storage.py` に任意の `--launcher` を追加し、仕様で定義したhelp追加行と親のソースを選ぶ。
 従来の呼び出しではDay 43の142ケースと固定期待値を引き続き使う。
 
 新規ケースでは成功・失敗、空白・CR・NUL・上限、引数拒否、子の標準入力EOF、

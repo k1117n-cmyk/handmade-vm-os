@@ -4,7 +4,7 @@
 
 `programs/command-arguments.asm`を既存small-asmで変換し、VM上で`echo hello`に対して`hello`とLFを表示してCommand>へ戻る。Day 40のサンプルは比較用に残す。VM本体・命令・syscall・small-asm・既存writer・既存テストの期待値は変更しない。
 
-## 承認済みの入力仕様
+## 入力仕様
 
 - コマンドの先頭にある半角空白（0x20）を読み飛ばす。空行・半角空白だけの行はUnknown command。
 - コマンド名は最初の半角空白またはNULまで。大小文字を区別し、help / quit / echoの完全一致で判定する。
@@ -15,9 +15,9 @@
 - `echo `のように区切りがあり本文が空なら、LFだけを表示する。次の行はコマンドとして扱う。
 - help / quitに空白以外の引数があればUnknown command。末尾に半角空白だけが付く場合は受理する。
 
-### ヘルプ表示（ユーザー承認済み）
+### ヘルプ表示
 
-Day 40のechoの案内行`echo: read and print a line`を、Day 41では`echo [text]: print text or read a line`へ変更する。ユーザー承認済み。実装のhelp_textとテストのHELP期待値もこの文言とする。行末はLFとし、Commands:、help、quitの案内行は変更しない。`[text]`は本文を省略できることを示す案内表記であり、入力時に角括弧を解釈する構文ではない。
+Day 40のechoの案内行`echo: read and print a line`を、Day 41では`echo [text]: print text or read a line`へ変更する。実装のhelp_textとテストのHELP期待値もこの文言とする。行末はLFとし、Commands:、help、quitの案内行は変更しない。`[text]`は本文を省略できることを示す案内表記であり、入力時に角括弧を解釈する構文ではない。
 
 ## 行入力とメモリ
 
