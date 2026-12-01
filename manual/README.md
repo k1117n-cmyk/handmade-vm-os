@@ -53,6 +53,7 @@
 | word-command-compare sample | 文字列比較を共通サブルーチンで行う外部プログラム | [specs/034-word-command-compare.md](specs/034-word-command-compare.md) |
 | word-command-loop sample | help / unknownの後に再入力する外部プログラム | [specs/035-word-command-loop.md](specs/035-word-command-loop.md) |
 | echoの.asm移行 | 文字列の連続配置・0x500バッファ・54ケース照合 | [specs/040-asm-echo-command.md](specs/040-asm-echo-command.md) |
+| shellからeditorへの名前転送 | edit [name] / syscall 11・独立した子へ名前を渡し、save/loadの既定名にする | [specs/047-editor-name-transfer.md](specs/047-editor-name-transfer.md) |
 | 名前付き1行保存 | named-editorのsave/load [name]・syscall 9/10・部品152/VM152/I/O157件を確認済み | [specs/046-named-line-storage.md](specs/046-named-line-storage.md) |
 | shell / editorの分離 | edit / syscall 8・独立editor・明示save/load・shellへの復帰 | [specs/045-shell-editor.md](specs/045-shell-editor.md) |
 | 別プログラムの起動と復帰 | run / syscall 6・固定の子を独立したVM状態で同期実行・親へ復帰 | [specs/044-program-launch.md](specs/044-program-launch.md) |
@@ -120,6 +121,13 @@ Day 33 もサンプルプログラムの追加です。`tools/write-word-command
 | `SYSCALL 1` | `R0`が指す0終端文字列を表示する |
 | `SYSCALL 2` | host標準入力から1 byte読み、`R0`へ入れる |
 | `SYSCALL 3` | `R0`の下位8bitを1文字として改行なしで表示する |
+| `SYSCALL 4` | `R0`が指す1行を固定名line.txtへ保存する |
+| `SYSCALL 5` | 固定名line.txtから1行を読み、`R0`が指す領域へ格納する |
+| `SYSCALL 6` | 固定のrun-child.binを子VMで同期実行し、親へ戻る |
+| `SYSCALL 8` | 固定のeditor.binを子VMで同期実行し、親へ戻る |
+| `SYSCALL 9` | `R0`が指す1行を`R1`が指す名前のファイルへ保存する |
+| `SYSCALL 10` | `R1`が指す名前のファイルから1行を読み、`R0`が指す領域へ格納する |
+| `SYSCALL 11` | `R0`が指す起動名を独立した子のargument-editor.binへ渡して同期実行する |
 | `JUMP` | PCを即値アドレスへ変更する |
 | `CALLI` | 戻り先PCをスタックへ積んで即値アドレスへ移動する |
 | `JZ` | zero flagが立っているときだけPCを即値アドレスへ変更する |
@@ -163,3 +171,14 @@ Day 44はrun / syscall 6による子プログラムの同期実行と親への�
 Day 45はshell / editorの分離です。[仕様](specs/045-shell-editor.md)と[解説](test-code-explanations/045-shell-editor.md)を参照してください。
 `make run-shell`でeditから起動し、`make test-shell-editor-parts test-shell-editor`でロード14・VM経由20・入出力265ケースを確認します。
 shellは827 byte、editorは965 byte。再アセンブル一致と既存サンプルの保持を確認しています。
+
+
+Day 46は名前を指定する1行保存・読み込みです。[仕様](specs/046-named-line-storage.md)と[解説](test-code-explanations/046-named-line-storage.md)を参照してください。
+`make run-named-editor`で起動し、`make test-named-line-storage-parts test-named-line-storage`で部品152・VM経由152・入出力157ケースを確認します。
+named-editorは296命令・16文字列・1550 byteです。
+
+
+Day 47はshellからeditorへの名前転送です。[仕様](specs/047-editor-name-transfer.md)と[解説](test-code-explanations/047-editor-name-transfer.md)を参照してください。
+`make run-argument-shell`のedit [name]で起動名を渡し、明示save/loadの既定名として使います。
+`make test-editor-name-transfer-parts test-editor-name-transfer`でロード16・名前88・VM経由37・入出力445ケースを確認します。
+argument-shellは254命令・14文字列・1303 byte、argument-editorは310命令・18文字列・1648 byteです。
