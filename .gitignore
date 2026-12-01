@@ -1,4 +1,7 @@
 .DS_Store
+/a.txt
+/b.txt
+/memo.txt
 notes/*-test
 notes/vm
 handmade-vm
