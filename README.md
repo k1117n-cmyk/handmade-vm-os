@@ -652,7 +652,7 @@ SYSCALL 9/10はR0に本文64 byte領域、R1に名前32 byte領域を受け、R0
 [仕様](manual/specs/046-named-line-storage.md)と[解説](manual/test-code-explanations/046-named-line-storage.md)を参照してください。
 
 
-## 段階J・shellからeditorへ名前を渡す（Day 47）
+## Day 47 shellからeditorへ名前を渡す
 
 2026-12-01、新しいargument-shellの`edit memo.txt`で起動名を独立した子VMへ渡せるようになりました。
 子のargument-editorは空の本文から始まり、明示`load`でmemo.txtを読み、`save`で同じ名前へ保存します。
