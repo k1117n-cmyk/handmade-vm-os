@@ -77,8 +77,9 @@ tools/*
 命令番号 type/op が一覧と一致しているか
 仕様、テスト、解説で命令名と番号が一致しているか
 notes/vm.c に統合した場合、個別テスト後に統合VMでも確認したか
-READMEの試し方に必要なコマンドがあるか
-manual/HANDOFF.md に完了内容と次回候補を書いたか
+programs/README.md に必要な実行・再生成・テスト手順があり、トップREADMEから参照できるか
+ROADMAP.md の現在地・次の候補が実作業と一致しているか
+manual/HANDOFF.md の再開手順・記録の参照先と、manual/WORKLOG.md の作業履歴が適切か
 ```
 
 ## VM機能を追加したとき
@@ -118,7 +119,7 @@ tools/*
 
 ```text
 その機能が命令なのかVM起動機能なのかを分けて書いたか
-引数や使い方をREADMEに書いたか
+引数や使い方をprograms/README.mdに記載し、README・manual索引から必要な案内があるか
 失敗時の動作を仕様に書いたか
 既存の引数なし実行が壊れていないか
 ```
@@ -172,7 +173,7 @@ manual/test-code-explanations/*
 確認すること:
 
 ```text
-ツールの入力と出力がREADMEから分かるか
+ツールの入力と出力が対象の解説から分かり、サンプルの生成・実行手順はprograms/README.mdにまとまっているか
 生成物をVMで実行して確認したか
 一時出力は/tmp、残すサンプルはprograms/に置いているか
 tools/* の解説を manual/test-code-explanations/ に置く場合、notes/*-test.c ではないことが分かる説明になっているか
@@ -208,7 +209,7 @@ Markdownファイルのタグ欄が半角カンマ区切りになっており、
 
 ```sh
 cc notes/vm.c -o /tmp/handmade-vm
-/tmp/handmade-vm
+/tmp/handmade-vm --self-test
 /tmp/handmade-vm programs/hello.bin
 ```
 
@@ -244,9 +245,10 @@ git diff --cached --stat
 確認すること:
 
 ```text
-manual/HANDOFF.md が最新の再開点を示しているか
-README.md にユーザーが試すための最短コマンドがあるか
-ROADMAP.md と NEXT_INSTRUCTION_GUIDELINES.md が次の方針と矛盾していないか
+ROADMAP.md の現在地・次の候補が実作業と一致しているか
+manual/HANDOFF.md が再開手順・記録の所在を示し、現在地はROADMAP.mdを参照しているか
+programs/README.md に必要な実行手順があり、トップREADMEは概要とリンクになっているか
+manual/NEXT_INSTRUCTION_GUIDELINES.md が現在地を重複掲載せず、ROADMAP.mdを参照しているか
 不要な一時ファイルや実行ファイルがgitに入っていないか
 ```
 
@@ -257,5 +259,6 @@ ROADMAP.md と NEXT_INSTRUCTION_GUIDELINES.md が次の方針と矛盾してい�
 まず部品テスト
 問題がなければ統合VMへ実装
 最後にVMからprograms/*.binを起動して確認
-作業終わりにmanual/HANDOFF.mdを更新
+作業終わりに「情報ごとの記載先」に従って必要な文書を確認・更新する
+HANDOFFの更新は再開手順・参照先が変わる場合に行い、全件を形式的に編集しない
 ```

@@ -91,8 +91,10 @@ handmade-vm-roadmap/
 2. notes/NNN-name-test.c で部品として小さく確認する
 3. 問題なければ notes/vm.c へ統合する
 4. programs/*.bin をVMから起動して確認する
-5. README と manual の索引を更新する
+5. 情報ごとの記載先に従い、必要な文書を更新する
 ```
+
+文書の記載先と確認方法は[更新チェックリスト](manual/DOC_UPDATE_CHECKLIST.md#情報ごとの記載先)に従う。実装の現在地・次の候補は[ROADMAP](ROADMAP.md#current-status)、サンプルの実行手順は[programs/README](programs/README.md)、再開手順・記録の所在は[HANDOFF](manual/HANDOFF.md)を参照する。
 
 `notes/*-test.c` は、1命令または1機能を小さく確認する場所。
 

@@ -7,7 +7,7 @@ GitHubで公開する前に確認すること。
 ```sh
 git status --short
 cc notes/vm.c -o /tmp/handmade-vm
-/tmp/handmade-vm
+/tmp/handmade-vm programs/hello.bin
 ```
 
 期待する出力:
@@ -16,6 +16,8 @@ cc notes/vm.c -o /tmp/handmade-vm
 A
 CPU halted.
 ```
+
+引数なし起動はhost側のmonitorに入るため、上の確認ではhello.binを明示します。monitor・自己テストを含む起動手順は[programs/README](programs/README.md#ビルドとvmの起動)を参照してください。
 
 警告も確認する場合:
 
@@ -31,7 +33,7 @@ GitHubに入れる主なファイル:
 - `ROADMAP.md`
 - `HANDWRITING_GUIDE.md`
 - `vm-builder-eye-practice.md`
-- `instruction-fields.md`
+- `manual/reference/instruction-fields.md`
 - `HALT_FOR_BEGINNERS.md`
 - `WORKBOOK_001_HALT.md`
 - `notes/`
