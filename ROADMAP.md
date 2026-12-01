@@ -1,6 +1,6 @@
 # Handmade VM Roadmap
 
-最終整理: 2026-12-01。実装の現在地はDay 46と段階J（仕様047）まで、記事本文は第26回まで（未公開下書き）。この技術ロードマップでは、記事番号と実装段階を区別し、実装済みの機能と今後の設計候補を分けて記録する。
+最終整理: 2026-12-01。実装の現在地はDay 46と段階J（Day 47）まで、記事本文は第26回まで（未公開下書き）。この技術ロードマップでは、記事番号と実装段階を区別し、実装済みの機能と今後の設計候補を分けて記録する。
 
 ## Goal
 
@@ -61,7 +61,7 @@ host macOS/Linux
 
 editorはset / show / save / loadを持ち、本文は最大63 byte。毎回空で起動し、復元には明示loadを使う。quitとEOFでは自動保存・確認質問を行わない。保存はline.txtへ直接上書きし、保存途中の失敗では旧ファイル保持を保証しない。load失敗時は編集内容を保持する。
 
-2026-11-24、ユーザーがI〜Nの進行方針と[仕様046](manual/specs/046-named-line-storage.md)の推奨案一式を承認した。段階Iは部品確認・VM統合・named-editorの入出力検証まで完了。既存shellのeditは従来のeditorを起動し、新named-editorは直接起動する。最終監査はユーザー報告で合格。実装を0a29aa8へコミットし、第26回の構成案と本文を作成した（未公開下書き）。2026-12-01、段階Jの[仕様047](manual/specs/047-editor-name-transfer.md)の推奨12項目も承認され、新argument-shell/editorでの名前転送・保存/読み込み・親復帰の実装と検証を完了した。ブログの説明順は `articles/ROADMAP.md`、再開点は[HANDOFF](manual/HANDOFF.md)を参照する。
+2026-11-24、ユーザーがI〜Nの進行方針と[仕様046](manual/specs/046-named-line-storage.md)の推奨案一式を承認した。段階Iは部品確認・VM統合・named-editorの入出力検証まで完了。既存shellのeditは従来のeditorを起動し、新named-editorは直接起動する。最終監査はユーザー報告で合格。実装を0a29aa8へコミットし、第26回の構成案と本文を作成した（未公開下書き）。2026-12-01、段階Jの[Day 47](manual/specs/047-editor-name-transfer.md)の推奨12項目も承認され、新argument-shell/editorでの名前転送・保存/読み込み・親復帰の実装と検証を完了した。ブログの説明順は `articles/ROADMAP.md`、再開点は[HANDOFF](manual/HANDOFF.md)を参照する。
 
 ## 第25回から先の進行方針（2026-11-24承認）
 
@@ -74,7 +74,7 @@ editorはset / show / save / loadを持ち、本文は最大63 byte。毎回空�
 | 順序 | 中心となる変化 | 最初の成功条件 | 先に決めること・ここでは扱わないこと |
 |---|---|---|---|
 | I・Day 46実装済み | editor内で保存先・読み込み元の名前を選ぶ | save memo.txt / load memo.txtで保存・復元。部品152・VM152・I/O157件通過 | 名前の文法・長さ・扱う場所、名前なしの動作、VMから名前と本文を渡す規約、失敗時の保持。本文は0〜63 byteのまま。shellのedit引数や子への引数転送は含めない |
-| J・仕様047実装済み | shellからeditorへファイル名を渡す | edit memo.txtで子が指定名を受け取り、保存・読み込みに使える。ロード16・名前88・VM37・I/O445件通過 | SYSCALL 11で子0xB00へ名前をコピーし、子R0で示す。起動名を既定名として保持し、自動loadはせず、欠落時は明示loadが失敗して続行。任意プログラム起動や複数引数は含めない |
+| J・Day 47実装済み | shellからeditorへファイル名を渡す | edit memo.txtで子が指定名を受け取り、保存・読み込みに使える。ロード16・名前88・VM37・I/O445件通過 | SYSCALL 11で子0xB00へ名前をコピーし、子R0で示す。起動名を既定名として保持し、自動loadはせず、欠落時は明示loadが失敗して続行。任意プログラム起動や複数引数は含めない |
 | K | 行単位の複数行編集 | 行番号で表示・追加・置換・削除し、保存後に同じ行列を復元できる | メモリ表現、行数・行長・総容量、改行を含む新しい保存形式。メモリ内操作と保存拡張は記事を分ける候補。raw modeや画面制御は不要 |
 | L | 仮想ディスクから自作ファイルシステムへ | 固定サイズのブロックを読み書きし、その上の名前とデータをVM側で管理できる | まずブロック入出力、次に配置・ディレクトリ・ファイル操作を別々に設計。hostファイル名付きsyscallがあるだけで自作FS完成とはしない |
 | M | VM上のOSサービスと起動・復帰 | VM上の常駐コードがshellやアプリへサービスを提供し、終了後に制御を取り戻す | サービスの入口、OS/shell/アプリの配置、ロード先、PC/SP・レジスタの保存、終了規約。サービス呼び出し、shell起動、editor起動を段階的に確認する |
@@ -94,7 +94,7 @@ Day 46では新named-editorを直接起動し、名前付きsave/loadを実装�
 
 新binは296命令1184 byte＋16文字列366 byte＝1550 byte、末尾の次0x60E<=0x800。入力0x800、名前0x840、編集0x900、状態0xA00/0xA01を使う。旧サンプル・旧テストは保持し、回帰セットと自己テスト、再アセンブル一致を確認した。
 
-2026-12-01、段階Jは仕様047の承認後に実装・検証を完了した。新argument-shellのedit [name]はSYSCALL 11で固定argument-editor.binを起動し、親R0の名前を子0xB00へコピー、子R0=0xB00で開始する。新入口のロード上限は0xB00 byte。起動名を名前なしsave/loadの既定名にし、名前なしeditはline.txtを使う。本文は空で起動し、自動loadせず、欠落ファイルは明示loadで失敗通知を出して編集を続ける。旧サンプルと既存syscallの規約は保持する。引用符・複数引数・複数行・画面制御はJの対象外。
+2026-12-01、段階JはDay 47の承認後に実装・検証を完了した。新argument-shellのedit [name]はSYSCALL 11で固定argument-editor.binを起動し、親R0の名前を子0xB00へコピー、子R0=0xB00で開始する。新入口のロード上限は0xB00 byte。起動名を名前なしsave/loadの既定名にし、名前なしeditはline.txtを使う。本文は空で起動し、自動loadせず、欠落ファイルは明示loadで失敗通知を出して編集を続ける。旧サンプルと既存syscallの規約は保持する。引用符・複数引数・複数行・画面制御はJの対象外。
 
 ### 記事と実装がずれないための区切り
 
@@ -169,7 +169,7 @@ VM・host側ツール・VM上のサンプルで完了した節目:
 20. 固定の子プログラムを独立したVM状態で同期起動し、親へ復帰（Day 44）
 21. shell / editorの分離と、editによる起動・復帰（Day 45）
 22. 新named-editorで名前付き1行保存・読み込み（Day 46）
-23. 新argument-shell/editorで起動名を子へ転送し、既定名で明示保存・読み込み（段階J・仕様047）
+23. 新argument-shell/editorで起動名を子へ転送し、既定名で明示保存・読み込み（段階J・Day 47）
 ```
 
 現在の hello 実行:
@@ -281,7 +281,7 @@ read_lineやstring_equalのレジスタ利用は、現在のサンプル内の�
 | 保存と読み込み | Day 43で実装済み | 固定line.txtへ本文0〜63 byteを明示save/load。失敗を通知 |
 | shellから起動・復帰 | Day 45で実装済み | editで独立したeditorへ入り、quitでshellへ戻る |
 | 名前付き1行保存 | Day 46で実装済み | 直接起動するnamed-editorでsave/load [name]。名前なしline.txt、本文0〜63 byte |
-| 起動時の名前転送 | 段階J（仕様047）で実装済み | 新argument-shellのedit [name]で子へ起動名を渡し、明示save/loadの既定名として使う。自動loadは行わない |
+| 起動時の名前転送 | 段階J（Day 47）で実装済み | 新argument-shellのedit [name]で子へ起動名を渡し、明示save/loadの既定名として使う。自動loadは行わない |
 | 複数行の編集 | 後に回す | 行のデータ構造、容量上限、行指定・追加・置換・削除の規約 |
 | 画面全体を使う編集 | 後に回す | キー単位の入力、端末制御、カーソルと画面状態の管理 |
 
@@ -293,7 +293,7 @@ read_lineやstring_equalのレジスタ利用は、現在のサンプル内の�
 > edit memo.txt
 ```
 
-2026-12-01、段階J（仕様047）でこの名前転送を実装・検証した。`make run-argument-shell`の`edit memo.txt`はargument-editorへ起動名を渡し、明示load/saveでその名前を使って、quitでshellへ戻る。本文は空で起動し、自動loadはしない。旧`programs/shell.bin`のeditは引数を受け付けず、旧editorの保存先はline.txtのまま保持する。直接起動するnamed-editorの操作ごとの名前指定も保持する。
+2026-12-01、段階J（Day 47）でこの名前転送を実装・検証した。`make run-argument-shell`の`edit memo.txt`はargument-editorへ起動名を渡し、明示load/saveでその名前を使って、quitでshellへ戻る。本文は空で起動し、自動loadはしない。旧`programs/shell.bin`のeditは引数を受け付けず、旧editorの保存先はline.txtのまま保持する。直接起動するnamed-editorの操作ごとの名前指定も保持する。
 
 ### 6. C-like Application Layer
 
@@ -382,7 +382,7 @@ Day 25では、`SYSCALL 2` を使った最小echoプログラム `programs/echo-
 
 Day 26では、新しい命令を追加せず、`>` を表示してから1文字echoする `programs/prompt-echo.asm` と `programs/prompt-echo.bin` を追加した。
 
-Day 35では、入力・比較サブルーチンを使い、help / unknown後に再入力し、quitで終了するループを追加した。その後、echo、本文分割、行編集、保存・読み込み、別プログラム起動、Day 45のshell / editor分離、Day 46の名前付き保存を経て、2026-12-01に段階J（仕様047）の名前転送まで実装・検証した。
+Day 35では、入力・比較サブルーチンを使い、help / unknown後に再入力し、quitで終了するループを追加した。その後、echo、本文分割、行編集、保存・読み込み、別プログラム起動、Day 45のshell / editor分離、Day 46の名前付き保存を経て、2026-12-01に段階J（Day 47）の名前転送まで実装・検証した。
 
 短い再開手順は [manual/HANDOFF.md](manual/HANDOFF.md) を見る。
 

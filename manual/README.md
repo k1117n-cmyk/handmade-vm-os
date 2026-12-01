@@ -29,7 +29,7 @@
 
 ## VM起動機能
 
-2026-12-01、段階Jの[shellからeditorへの名前転送（仕様047）](specs/047-editor-name-transfer.md)を実装・検証しました。
+2026-12-01、段階Jの[shellからeditorへの名前転送（Day 47）](specs/047-editor-name-transfer.md)を実装・検証しました。
 `make run-argument-shell`のedit [name]で起動名を渡せます。部品16＋88・VM37・入出力445ケースが通過しました。
 [解説](test-code-explanations/047-editor-name-transfer.md)に配置と検証記録を示します。
 
