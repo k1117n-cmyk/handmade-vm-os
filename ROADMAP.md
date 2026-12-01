@@ -50,6 +50,7 @@ host macOS/Linux
 - `SYSCALL 6`: 固定のrun-child.binを独立した子VMで同期実行
 - `SYSCALL 8`: 固定のeditor.binを独立した子VMで同期実行（7は未実装）
 - `SYSCALL 9` / `10`: 名前を指定して1行を保存・読み込み（R0=本文、R1=名前）
+- `SYSCALL 11`: R0が指す起動名を独立した子のargument-editor.binへ渡して同期実行（結果0/1をR0へ返す）
 
 未実装の長期候補は[Implementation Notesの一覧](#未実装の長期候補)を参照する。
 

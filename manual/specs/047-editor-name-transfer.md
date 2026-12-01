@@ -1,4 +1,4 @@
-# Day 47: 段階J・shellからeditorへ名前を渡す
+# Day 47: shellからeditorへ名前を渡す
 
 ## 状態・対象・完了条件
 

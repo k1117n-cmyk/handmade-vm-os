@@ -77,7 +77,7 @@ HALT
 | `3` | memory-register instruction | レジスタが指すメモリを読み書きする | `LDB`, `STB` |
 | `4` | immediate instruction | 命令内の即値を使う | `MOVI` |
 | `5` | direct memory instruction | 命令内の即値アドレスでメモリを読み書きする | `LDDI`, `STDI` |
-| `6` | syscall / control flow instruction | VM外側のサービス呼び出し、またはPC変更 | `SYSCALL 0`, `SYSCALL 1`, `SYSCALL 2`, `SYSCALL 3`, `SYSCALL 4`, `SYSCALL 5`, `SYSCALL 6`, `SYSCALL 8`, `JUMP`, `CALLI`, `JZ`, `JNZ` |
+| `6` | syscall / control flow instruction | VM外側のサービス呼び出し、またはPC変更 | `SYSCALL 0`, `SYSCALL 1`, `SYSCALL 2`, `SYSCALL 3`, `SYSCALL 4`, `SYSCALL 5`, `SYSCALL 6`, `SYSCALL 8`, `SYSCALL 9`, `SYSCALL 10`, `SYSCALL 11`, `JUMP`, `CALLI`, `JZ`, `JNZ` |
 | `7` | stack instruction | スタックへ値を積む、または取り出す | `PUSH`, `POP` |
 
 未使用の `type` は、現時点では未定義です。

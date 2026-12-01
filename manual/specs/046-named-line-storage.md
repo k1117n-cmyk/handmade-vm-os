@@ -60,7 +60,7 @@ set単独は次の行、同じ行の本文最大59 byte、次の行なら63 byte
 | ファイルのI/O失敗 | 対応する失敗通知。VMを止めずEditor>へ戻る |
 
 成功通知はSaved. / Loaded.とLF、quitはGoodbye from editorとLFの後にHALT。
-helpはDay 45のeditor helpのsave/loadの2行だけを次へ置換する案。
+helpはDay 45のeditor helpのsave/loadの2行だけを次へ置換する。
 
 ```text
 save [name]: write the stored line (default: line.txt)
