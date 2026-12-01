@@ -150,6 +150,7 @@ static void print_string(VM *vm, uint32_t address) {
 
 static uint32_t launch_program(void);
 static uint32_t launch_editor(void);
+static uint32_t launch_argument_editor(VM *parent);
 
 static void execute(VM *vm, DecodedInst inst) {
     if (inst.raw == 0x01000000) {
@@ -270,6 +271,8 @@ static void execute(VM *vm, DecodedInst inst) {
             vm->regs[0] = save_named_line(vm->memory, MEMORY_SIZE, vm->regs[0], vm->regs[1]);
         } else if (inst.imm == 10) {
             vm->regs[0] = load_named_line(vm->memory, MEMORY_SIZE, vm->regs[0], vm->regs[1]);
+        } else if (inst.imm == 11) {
+            vm->regs[0] = launch_argument_editor(vm);
         } else if (inst.imm == 6 || inst.imm == 8) {
             if (vm->is_child) {
                 vm->regs[0] = 1;
@@ -374,6 +377,25 @@ static uint32_t launch_program(void) {
 
 static uint32_t launch_editor(void) {
     return launch_loaded_program(load_editor_program);
+}
+
+static uint32_t launch_argument_editor(VM *parent) {
+    char name[EDITOR_NAME_SIZE];
+    if (parent->is_child ||
+        !copy_editor_name(parent->memory, MEMORY_SIZE, parent->regs[0], name))
+        return 1;
+    VM *child = malloc(sizeof(*child));
+    if (child == NULL) return 1;
+    init_vm(child);
+    child->is_child = true;
+    bool success = load_argument_editor(child->memory, MEMORY_SIZE);
+    if (success) {
+        memcpy(child->memory + EDITOR_STARTUP_NAME, name, sizeof(name));
+        child->regs[0] = EDITOR_STARTUP_NAME;
+        success = run(child);
+    }
+    free(child);
+    return success ? 0 : 1;
 }
 
 static void load_test_program(VM *vm) {

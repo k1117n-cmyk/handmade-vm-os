@@ -650,3 +650,26 @@ make test-named-line-storage-parts test-named-line-storage
 SYSCALL 9/10はR0に本文64 byte領域、R1に名前32 byte領域を受け、R0へ成功0/失敗1を返します。
 部品152・VM経由152・入出力157ケースが通過。296命令1184 byte + 16文字列366 byte = 1550 byte、末尾の次0x60E<=0x800。
 [仕様](manual/specs/046-named-line-storage.md)と[解説](manual/test-code-explanations/046-named-line-storage.md)を参照してください。
+
+
+## 段階J・shellからeditorへ名前を渡す（仕様047）
+
+2026-12-01、新しいargument-shellの`edit memo.txt`で起動名を独立した子VMへ渡せるようになりました。
+子のargument-editorは空の本文から始まり、明示`load`でmemo.txtを読み、`save`で同じ名前へ保存します。
+名前なしeditの既定名はline.txtです。`save other.txt` / `load other.txt`はその操作だけ別名を使い、起動時の既定名を変えません。
+ファイルが無ければloadは失敗通知を出して編集を続けます。起動時の自動loadと終了時の自動saveは行いません。
+
+```sh
+make run-argument-shell
+# edit memo.txt → set hello → save → quit → edit memo.txt → load → show → quit → quit
+make run-argument-editor
+make test-editor-name-transfer-parts test-editor-name-transfer
+```
+
+SYSCALL 11は親R0の32 byte名前領域を検証し、固定programs/argument-editor.binを起動します。
+名前は046と同じ1〜31 byte、空名も受け付けます。子0xB00へコピーし、子R0=0xB00で開始します。
+新入口のロード上限は0xB00 byte。既存SYSCALL 6/8と旧shell/editor/named-editorの動作は保持します。
+部品はロード16・名前88、VM経由37、入出力445ケースが通過しました。
+新shellは254命令1016 byte＋14文字列287 byte＝1303 byte、新editorは310命令1240 byte＋18文字列408 byte＝1648 byte。
+どちらも命令・文字列末尾の次<=0x800で、再アセンブル一致を確認しています。
+[仕様](manual/specs/047-editor-name-transfer.md)と[解説](manual/test-code-explanations/047-editor-name-transfer.md)を参照してください。

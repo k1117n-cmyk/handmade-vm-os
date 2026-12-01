@@ -4,6 +4,34 @@
 
 次回再開に必要な短い情報は [HANDOFF.md](HANDOFF.md) に置きます。
 
+## 仕様047・名前転送の部品確認・VM統合・入出力検証（2026-12-01）
+
+ユーザーが推奨12項目を承認して継続を指示した。開始HEADは0a29aa820b60fe84917504be627dd78bf06e9d5a。
+開始前のROADMAP/HANDOFF/manual索引/WORKLOGと未追跡047案の変更はwp/codex-047-start.jsonへ保存して区別した。
+ロード16・名前88ケースを先行確認してSYSCALL 11へ統合し、同じ部品とVM経由37ケースが通過。
+新argument-shell/editorの入出力445ケースを確認した（直接157・shell経由156・起動名52・shell52・起動復帰28）。
+起動名を子0xB00へコピーし子R0で示す。起動名はsave/loadの既定名となり、空名/直接起動はline.txt。
+本文は空で、自動load/saveは行わず、明示別名はその操作だけ。新入口は最大0xB00 byte、旧6/8等の規約を保持する。
+新shell1303 byte（254命令・14文字列）、新editor1648 byte（310命令・18文字列）。両binとrun-childの再アセンブル一致、本文一致を確認。
+既存回帰は開始時01と統合後10で通過。対象最終09、自己テスト12、既存cmp13、別ビルドVM/Makefile入口は16で通過。
+04/05の新asm非対応ADD/MOVは既存構文で修正し06で生成。07の表示名重複は長さで区別した。
+08のfetch失敗用プログラムがjump先検査で停止したため、末尾へ命令を書いて次fetchを失敗させる入力と診断先へ訂正した。
+11/14の確認用一時環境に依存ソースを補い15で通過し、16では表示コマンドも実行内容と一致させた。新テストケースの追加・削除はない。
+製品コードは対象テスト09以降変更していない。旧サンプル・旧テスト・small-asm/writer・a.txt/b.txtは開始時SHA-256を保持した。
+README類・命令一覧・仕様/解説・HANDOFF/本ログを更新。ROADMAPと記事は変更せず、公開・コミットも行っていない。
+開始基準wp/codex-047-start.json、コマンド/終了コードwp/codex-047-evidence.json、生ログwp/codex-047-log-01.txt以降、報告wp/codex-completion-report.md。
+Day 46の過去記述の判断待ちは継続し、本文を変更していない。
+
+## 段階J・shellからeditorへの名前転送の仕様案（2026-12-01）
+
+再開指示に従いmanual/specs/047-editor-name-transfer.mdへ12項目の未承認案・比較案・検証条件を作成した。
+新argument-shell/editor、SYSCALL 11、名前用32 byteの親子コピーと子R0、起動名を既定名にした明示save/loadを推奨する。
+自動loadはせず、本文は空から開始。欠落ファイルは明示loadで失敗して続行する案。旧サンプル・既存syscallは保持する。
+HANDOFFとmanual索引へ判断待ちの案内を追加した。仕様承認・実装・記事作成・公開・コミットは行っていない。
+文書のみのためコードテスト・ビルド・bin再生成は実施せず、差分・リンク・現行生成物の数値・開始時ハッシュを照合した。
+開始基準wp/codex-j-spec-start.json、照合wp/codex-j-spec-verification.log、証拠wp/codex-j-spec-evidence.json、報告wp/codex-completion-report.md。
+以下のDay 46過去記述はユーザー判断待ちのため変更していない。
+
 ## Day 46名前付き保存の部品確認・VM統合・入出力検証（2026-11-24）
 
 ユーザーの継続指示を仕様案046の推奨案一式の承認として反映した。開始HEADはbdf954a5c8311b15bc8de89957c02f8c64b36bb5、文書・046案は前作業からの未コミット分。

@@ -25,7 +25,9 @@ ASM_PROGRAMS := \
 	programs/run-child.asm \
 	programs/shell.asm \
 	programs/editor.asm \
-	programs/named-editor.asm
+	programs/named-editor.asm \
+	programs/argument-shell.asm \
+	programs/argument-editor.asm
 
 BIN_PROGRAMS := $(ASM_PROGRAMS:.asm=.bin)
 DATA_PROGRAMS := programs/echo-command.bin programs/word-command-loop.bin programs/word-command-compare.bin programs/boot-message.bin programs/line-buffer.bin programs/word-command.bin programs/word-command-subroutine.bin
@@ -258,3 +260,19 @@ test-named-line-storage: $(VM) programs/named-editor.bin $(SMALL_ASM)
 	$(CC) $(CFLAGS) -DNAMED_STORAGE_VM_TEST notes/046-named-line-storage-test.c -o /tmp/046-named-line-storage-vm-test
 	/tmp/046-named-line-storage-vm-test
 	python3 tools/test-named-line-storage.py ./$(VM) programs/named-editor.bin ./$(SMALL_ASM)
+
+.PHONY: run-argument-shell run-argument-editor test-editor-name-transfer-parts test-editor-name-transfer
+run-argument-shell: $(VM) programs/argument-shell.bin programs/argument-editor.bin programs/run-child.bin
+	./$(VM) programs/argument-shell.bin
+
+run-argument-editor: $(VM) programs/argument-editor.bin
+	./$(VM) programs/argument-editor.bin
+
+test-editor-name-transfer-parts:
+	$(CC) $(CFLAGS) notes/047-editor-name-transfer-test.c -o /tmp/047-transfer-parts
+	/tmp/047-transfer-parts
+
+test-editor-name-transfer: $(VM) programs/argument-shell.bin programs/argument-editor.bin programs/run-child.bin $(SMALL_ASM)
+	$(CC) $(CFLAGS) -DTRANSFER_VM_TEST notes/047-editor-name-transfer-test.c -o /tmp/047-transfer-vm
+	/tmp/047-transfer-vm
+	python3 tools/test-editor-name-transfer.py ./$(VM) programs/argument-shell.bin programs/argument-editor.bin programs/run-child.bin ./$(SMALL_ASM)

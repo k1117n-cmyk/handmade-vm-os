@@ -15,11 +15,65 @@ Day 44の[別プログラム起動の仕様](specs/044-program-launch.md)に沿�
 子の終了後は親のメモリとスタックを保持し、R0に正常終了0または失敗1を返して `Command>` に戻ります。
 ユーザー報告で再監査は合格・指摘無し。明示依頼により第24回の構成案と本文を作成しました。
 
-1. 作業ツリーと下記の完了範囲を確認し、Day 46までの実装・検証・第25回までの原稿作成を繰り返さない。
-2. 第25回本文はarticles/unix-cafe-handmade-vm-25.txt、構成案はarticles/2026-11-20-vm-shell-editor-045-outline.md。記事確認の記録はwp/codex-day45-article-evidence.json、開始状態はwp/codex-day45-article-start.json、報告はwp/codex-completion-report.md。実装生ログはwp/codex-day45-evidence.json、[解説](test-code-explanations/045-shell-editor.md)を参照する。
+1. 作業ツリーと下記の完了範囲を確認し、仕様047までの実装・検証・第26回までの原稿作成を繰り返さない。
+2. 第26回本文はarticles/unix-cafe-handmade-vm-26.txt、構成案はarticles/2026-11-24-vm-named-line-storage-046-outline.md。確認記録はwp/codex-day46-article-evidence.json、開始基準はwp/codex-day46-article-start.json、報告はwp/codex-completion-report.md。実装の最終生ログはwp/codex-day46-conditional-evidence.json、[解説](test-code-explanations/046-named-line-storage.md)を参照する。
 3. Day 43の最小仕様は確定済み。保存は直接上書きで、途中失敗時の旧ファイル保持は保証しない。
-4. 2026-11-24、[仕様046](specs/046-named-line-storage.md)の推奨案一式はMuse経由で承認済みであると、ユーザーが本伝達で確認した。段階I・Day 46の名前付き保存は部品確認・VM統合・入出力検証まで完了した。下記の完了記録を参照し、仕様案作成・実装を繰り返さない。第26回原稿は未作成。次は実装の監査結果確認。次機能Jの仕様案作成・原稿作成はその後のユーザー指定に従う。shellからの名前転送、複数行、仮想ディスク、常駐OS、画面制御、引用符・複数引数はDay 46の対象外。
+4. 2026-11-24、[仕様046](specs/046-named-line-storage.md)の推奨案一式はMuse経由で承認済みであると、ユーザーが本伝達で確認した。段階I・Day 46の名前付き保存は部品確認・VM統合・入出力検証まで完了した。下記の完了記録を参照し、仕様案作成・実装を繰り返さない。最終監査はユーザー報告で合格。明示依頼で第26回の構成案・本文を作成済み。2026-12-01の再開指示で次機能Jの[仕様案047](specs/047-editor-name-transfer.md)を作成した。同日、ユーザーが推奨12項目を承認し、部品確認・VM統合・入出力検証を完了した。仕様案作成・実装を繰り返さず、次は監査結果の確認。shellからの名前転送、複数行、仮想ディスク、常駐OS、画面制御、引用符・複数引数はDay 46の対象外。
 5. 第23回と第24回はともに未公開下書きのまま。公開・コミット・完了済みの過去原稿の再編集は未実施。
+
+## 仕様047・shellからeditorへの名前転送の実装・検証完了（2026-12-01）
+
+ユーザーが仕様案047の推奨12項目を承認し、部品→VM統合→新サンプル生成・入出力検証まで完了した。
+新argument-shellのedit [name]はSYSCALL 11で固定argument-editor.binを起動する。
+親R0の32 byte名前領域を検証し、子0xB00へコピー、子R0=0xB00で開始する。新入口のロード上限は0xB00。
+起動名を名前なしsave/loadの既定名とし、空名/直接起動はline.txt。明示別名はその操作だけで、既定名を変えない。
+本文は空から始まり、自動load/saveは行わない。明示loadで欠落なら失敗通知を出して編集を続ける。
+旧shell/editor/named-editorと6/8・未実装7・4/5/9/10の規約を保持した。
+
+部品はロード16・名前88ケースを先に確認。統合後も同じ部品とVM経由37ケースが通過した。
+新I/O445ケースはeditor直接157、shell経由156、起動名52、shell52、起動/復帰28。
+新shellは254命令1016 byte＋14文字列287 byte＝1303 byte、新editorは310命令1240 byte＋18文字列408 byte＝1648 byte。
+末尾の次は0x517/0x670<=0x800。再アセンブル一致・保存本文一致・旧ソース/テスト/binの開始時ハッシュ保持を確認。
+[仕様](specs/047-editor-name-transfer.md)と[解説](test-code-explanations/047-editor-name-transfer.md)を参照する。
+
+確認済み（最終状態ですべて終了コード0）:
+
+```sh
+make test-editor-name-transfer-parts test-editor-name-transfer
+make test-named-line-storage-parts test-named-line-storage test-shell-editor-parts all test-shell-editor test-program-launch-parts test-program-launch test-line-storage-parts test-line-storage test-line-copy test-line-editor test-command-split test-command-arguments test-small-asm test-small-asm-labels test-small-asm-strings run-asm-string test test-monitor test-echo-command test-word-command-loop test-asm-echo-command
+./handmade-vm --self-test
+cmp programs/asm-memory-call.bin programs/asm-label-call.bin
+python3 wp/codex-047-smoke.py
+```
+
+別ビルドVM、Makefile通常入口、monitor復帰も確認した。
+最初のbuild2件、新I/Oのケース名重複とfetch失敗入力、別ビルド確認の依存ファイル不足の失敗ログを保持し、修正して再実行した。
+開始基準wp/codex-047-start.json、実行記録wp/codex-047-evidence.json、生ログwp/codex-047-log-01.txt以降、報告wp/codex-completion-report.md。
+次は監査結果の確認。記事作成・公開・コミット・K以降の仕様作成/実装はユーザー指定に従う。
+WORKLOGのDay 46の過去記述は保持した。以下の仕様案記録は承認前の状態を示す。
+
+## 段階J・shellからeditorへの名前転送の仕様案作成（2026-12-01）
+
+再開指示に従い[仕様案047](specs/047-editor-name-transfer.md)を作成した。具体仕様は未承認。
+推奨は旧サンプルを保持した新argument-shell/editor、固定子を起動するSYSCALL 11、親R0の名前を子0xB00へコピーし子R0で示す案。
+名前付きeditの起動名を名前なしsave/loadの既定名とし、自動loadせず本文は空で開始する。
+名前なしeditはline.txt、明示別名はその操作だけ。欠落時は明示loadが失敗して編集を続ける。
+番号・名前文法・配置・初期状態・ロード上限等を含む12項目はユーザー判断待ち。承認前に実装しない。
+文書のみでコードテスト・ビルド・bin再生成は行っていない。記事・公開・コミットも未実施。
+開始基準wp/codex-j-spec-start.json、照合生ログwp/codex-j-spec-verification.log、証拠wp/codex-j-spec-evidence.json、報告wp/codex-completion-report.md。
+WORKLOGのDay 46過去記述の判断待ちは継続し、その本文を変更していない。
+以下は仕様案047作成前の記録であり、「次」は各記録時点の状態を示す。
+
+## Day 46コミット・第26回の原稿作成完了（2026-11-24）
+
+ユーザー報告で最終再監査は合格。明示指示により実装と監査修正を0a29aa8（Add Day 46 named line save and load）へコミットした。
+記事はその後に作成。構成案はarticles/2026-11-24-vm-named-line-storage-046-outline.md、本文はarticles/unix-cafe-handmade-vm-26.txt。WordPress形式・git管理外の未公開下書き。
+本文は空白を除く可視文字7995字、見出し10節。実ソース7か所、画面例2件、SYSCALL 9/10の位置・binの296命令/1550 byte、最終テスト記録とブロック対応を照合した。
+記事作成時にコードテスト・ビルド・bin再生成は行わず、最終監査で確認された記録を参照した。公開・push・次機能の実装は行っていない。
+WORKLOGのDay 46の過去記述についてはユーザー判断待ち。ファイル内容はコミット前から変更していない。記事記録はここへ置く。
+記事ROADMAPと技術ROADMAPを第26回作成済みへ更新。実装コミット後のこれら記事進行用の文書更新は未コミット。
+開始基準wp/codex-day46-article-start.json、実装コミットの記録wp/codex-day46-article-command-log.json、照合wp/codex-day46-article-evidence.json、報告wp/codex-completion-report.md。
+以下は記事作成前の完了記録であり、その中の未作成・次という記述は各記録時点の状態を示す。
 
 ## Day 46名前付き保存の実装・検証完了（2026-11-24）
 
