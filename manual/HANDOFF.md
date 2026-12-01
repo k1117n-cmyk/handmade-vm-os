@@ -15,11 +15,30 @@ Day 44の[別プログラム起動の仕様](specs/044-program-launch.md)に沿�
 子の終了後は親のメモリとスタックを保持し、R0に正常終了0または失敗1を返して `Command>` に戻ります。
 ユーザー報告で再監査は合格・指摘無し。明示依頼により第24回の構成案と本文を作成しました。
 
-1. 作業ツリーと下記の完了範囲を確認し、Day 47までの実装・検証・第26回までの原稿作成を繰り返さない。
-2. 第26回本文はarticles/unix-cafe-handmade-vm-26.txt、構成案はarticles/2026-11-24-vm-named-line-storage-046-outline.md。確認記録はwp/codex-day46-article-evidence.json、開始基準はwp/codex-day46-article-start.json、報告はwp/codex-completion-report.md。実装の最終生ログはwp/codex-day46-conditional-evidence.json、[解説](test-code-explanations/046-named-line-storage.md)を参照する。
+1. 作業ツリーと下記の完了範囲を確認し、Day 47までの実装・検証・第27回までの原稿作成を繰り返さない。
+2. 第27回本文はarticles/unix-cafe-handmade-vm-27.txt、構成案はarticles/2026-12-01-vm-editor-name-transfer-047-outline.md。改稿後の照合はwp/codex-article27-review-result.jsonとwp/codex-article27-review-fix-evidence.json、初稿の開始基準はwp/codex-article27-start.json、報告はwp/codex-completion-report.md。実装の最終対象ログはwp/codex-047-audit-log-01.txt、[解説](test-code-explanations/047-editor-name-transfer.md)を参照する。
 3. Day 43の最小仕様は確定済み。保存は直接上書きで、途中失敗時の旧ファイル保持は保証しない。
-4. 2026-11-24、[仕様046](specs/046-named-line-storage.md)の推奨案一式はMuse経由で承認済みであると、ユーザーが本伝達で確認した。段階I・Day 46の名前付き保存は部品確認・VM統合・入出力検証まで完了した。下記の完了記録を参照し、仕様案作成・実装を繰り返さない。最終監査はユーザー報告で合格。明示依頼で第26回の構成案・本文を作成済み。2026-12-01の再開指示で次機能Jの[Day 47の仕様案](specs/047-editor-name-transfer.md)を作成した。同日、ユーザーが推奨12項目を承認し、部品確認・VM統合・入出力検証を完了した。仕様案作成・実装を繰り返さず、次は監査結果の確認。shellからの名前転送、複数行、仮想ディスク、常駐OS、画面制御、引用符・複数引数はDay 46の対象外。
-5. 第23回と第24回はともに未公開下書きのまま。公開・コミット・完了済みの過去原稿の再編集は未実施。
+4. 2026-11-24、[仕様046](specs/046-named-line-storage.md)の推奨案一式はMuse経由で承認済みであると、ユーザーが本伝達で確認した。段階I・Day 46の名前付き保存は部品確認・VM統合・入出力検証まで完了した。下記の完了記録を参照し、仕様案作成・実装を繰り返さない。最終監査はユーザー報告で合格。明示依頼で第26回の構成案・本文を作成済み。2026-12-01の再開指示で次機能Jの[Day 47の仕様案](specs/047-editor-name-transfer.md)を作成した。同日、ユーザーが推奨12項目を承認し、部品確認・VM統合・入出力検証を完了した。その後の最終再監査はユーザー報告で合格・指摘なし。818202fへコミットしpush済み。仕様案作成・実装は繰り返さない。shellからの名前転送、複数行、仮想ディスク、常駐OS、画面制御、引用符・複数引数はDay 46の対象外。
+5. 記事の公開状態は2026-12-01時点で未確認。J実装はコミット/push済みだが、記事の公開・コミットはこの作業では行っていない。過去原稿は明示依頼された箇所だけを変更する。
+
+## 第27回と周辺記録の整理（2026-12-01）
+
+第27回の構成案・本文を作成済み。初稿後にユーザーが地の文を改稿し、指摘したロード順/標準入力EOFの説明2か所を修正済み。13個のコードブロックは保持している。
+現在の本文照合はwp/codex-article27-review-result.jsonとwp/codex-article27-review-fix-evidence.json。初稿の7932字/タイトル追加後7979字は当時の測定で、改稿後の現在値として扱わない。
+第26回の結びは明示依頼で第27回への内部リンク付きに更新した。公開設定と画像プロンプトは第27回構成案に記録済みで、本文にはユーザー追加の画像参照がある。公開状態は確認していない。
+Jの実装は最終監査合格・818202fへコミットしpush済み。K〜Nは未着手、残り8〜12記事の概算は技術/記事ROADMAPへ記録した。
+次は記事確認結果またはユーザー指定を受けること。Kの仕様案作成・公開・コミットへは自動で進まない。
+文書のみを整理し、コードテスト・ビルド・bin再生成は行っていない。整理記録はwp/codex-peripheral-docs-evidence.json、確認一覧はwp/codex-completion-report.md。
+以下の完了記録は各作業時点の履歴を保持する。
+
+## 第27回本文作成完了（2026-12-01）
+
+ユーザー報告でDay 47の最終監査は合格・指摘なし。その後、実装を818202fへコミットしGitHubへpush済み。
+明示依頼により第27回構成案に沿ったWordPressブロック形式の本文をarticles/unix-cafe-handmade-vm-27.txtへ作成した。
+本文は空白を除く可視文字7932字、見出し10節、実ソース抜粋7か所・画面例2件を照合した。画像・公開・記事のコミットは未実施。
+コードテスト・ビルド・bin再生成は行わず、監査済み既存ログと実ソース/固定期待値を参照した。第26回本文と製品実装を保持した。
+開始基準wp/codex-article27-start.json、照合wp/codex-article27-evidence.json、生ログwp/codex-article27-verification.log、報告wp/codex-completion-report.md。
+記事本文の監査結果確認が次。次機能の仕様作成・実装はユーザー指定に従う。以下は本文作成前の記録。
 
 ## Day 47・shellからeditorへの名前転送の実装・検証完了（2026-12-01）
 
