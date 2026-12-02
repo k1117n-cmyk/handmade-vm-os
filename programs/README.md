@@ -769,3 +769,54 @@ monitorでは引数なしのVMにprograms/multiline-editor.binを入力して起
 部品226・入出力282ケースを確認し、463命令1852 byte＋13文字列323 byte＝2175 byte、
 末尾の次0x87F<=0x2000。再アセンブル全byte一致と別ビルドVMを確認しました。
 [仕様](../manual/specs/048-multiline-editor.md)と[解説](../manual/test-code-explanations/048-multiline-editor.md)を参照してください。
+
+
+## Day 49 複数行の保存と復元
+
+stored-multiline-editorは、K1と同じ最大8行・各63 byteの編集に、名前付きsave/loadを追加した別サンプルです。
+直接またはmonitorから起動し、既存shellのeditの起動先は変えません。
+
+```sh
+make run-stored-multiline-editor
+```
+
+Multiline>での操作例:
+
+```text
+insert 1 alpha
+insert 2
+save memo.txt
+replace 1 temporary
+delete 2
+load memo.txt
+show
+quit
+```
+
+最後のshowは「1: alpha」と「2: 」を表示します。保存ファイルはalpha＋LF＋LFの7 byteです。
+再起動すると0行から始まり、明示loadでだけ復元します。quit/EOFは自動保存しません。
+行編集の操作は上のDay 48と同じで、save/loadだけが追加されています。
+
+save/loadの名前省略時はlines.txt、明示名はその操作だけに使います。最後に指定した名前は記憶しません。
+名前は1〜31 byte、先頭ASCII英数字、以後英数字・`.`・`_`・`-`です。
+保存先は起動時の作業ディレクトリ直下です。リポジトリ直下で実行するとlines.txt等が未追跡ファイルとして現れます。
+既存の.gitignoreは変更していません。line.txtは明示指定したときだけ操作します。
+
+保存形式は各行の本文＋LFで、0行は0 byte、空行1つはLF1 byte、最大512 byteです。
+非空なのに最終LFがないファイル、CRLF/NUL、9行以上、行長64 byte以上はLoad failed.で現在の本文を保持します。
+旧1行サービスのファイルとは形式が違い、自動変換しません。saveは直接上書きで、途中失敗時の旧ファイル保持は保証しません。
+成功はSaved./Loaded.、名前・I/O・形式の失敗はSave failed./Load failed.を表示して続行します。
+入力全体127 byte超過やNULでは、K1同様コマンド識別前にEdit failed.で拒否します。LFまで消費して次へ進みます。
+
+再生成・検証:
+
+```sh
+make tools/small-asm
+./tools/small-asm programs/stored-multiline-editor.asm programs/stored-multiline-editor.bin
+make test-multiline-storage-parts test-multiline-storage-codecs test-multiline-storage
+```
+
+host部品136・VM経由136・変換569・I/O377件が通過しました。
+711命令2844 byte＋20文字列479 byte＝3323 byte、末尾の次0xCFB<=0x2000。
+再アセンブル全byte一致、別ビルドVM、monitor再起動と通常起動入口も確認済みです。
+[仕様](../manual/specs/049-multiline-storage.md)と[解説](../manual/test-code-explanations/049-multiline-storage.md)を参照してください。

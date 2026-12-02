@@ -28,7 +28,8 @@ ASM_PROGRAMS := \
 	programs/named-editor.asm \
 	programs/argument-shell.asm \
 	programs/argument-editor.asm \
-	programs/multiline-editor.asm
+	programs/multiline-editor.asm \
+	programs/stored-multiline-editor.asm
 
 BIN_PROGRAMS := $(ASM_PROGRAMS:.asm=.bin)
 DATA_PROGRAMS := programs/echo-command.bin programs/word-command-loop.bin programs/word-command-compare.bin programs/boot-message.bin programs/line-buffer.bin programs/word-command.bin programs/word-command-subroutine.bin
@@ -37,7 +38,7 @@ DATA_PROGRAMS := programs/echo-command.bin programs/word-command-loop.bin progra
 
 all: $(VM) programs
 
-$(VM): notes/vm.c notes/line-storage.h notes/program-launch.h notes/named-line-storage.h
+$(VM): notes/vm.c notes/line-storage.h notes/program-launch.h notes/named-line-storage.h notes/named-byte-storage.h
 	$(CC) $(CFLAGS) $< -o $@
 
 $(SMALL_ASM): tools/small-asm.c
@@ -289,3 +290,22 @@ test-multiline-editor-parts: $(SMALL_ASM)
 test-multiline-editor: $(VM) programs/multiline-editor.bin $(SMALL_ASM)
 	$(CC) $(CFLAGS) notes/048-multiline-editor-test.c -o /tmp/048-multiline-parts
 	python3 tools/test-multiline-editor.py ./$(VM) programs/multiline-editor.bin ./$(SMALL_ASM) /tmp/048-multiline-parts
+
+.PHONY: test-multiline-storage-parts
+test-multiline-storage-parts:
+	$(CC) $(CFLAGS) notes/049-multiline-storage-test.c -o /tmp/049-byte-parts
+	/tmp/049-byte-parts
+	$(CC) $(CFLAGS) -DBYTE_STORAGE_VM_TEST notes/049-multiline-storage-test.c -o /tmp/049-byte-vm
+	/tmp/049-byte-vm
+
+.PHONY: run-stored-multiline-editor test-multiline-storage-codecs test-multiline-storage
+run-stored-multiline-editor: $(VM) programs/stored-multiline-editor.bin
+	./$(VM) programs/stored-multiline-editor.bin
+
+test-multiline-storage-codecs: $(SMALL_ASM)
+	$(CC) $(CFLAGS) notes/049-multiline-codec-test.c -o /tmp/049-codec-parts
+	python3 tools/test-multiline-codecs.py ./$(SMALL_ASM) /tmp/049-codec-parts
+
+test-multiline-storage: $(VM) programs/stored-multiline-editor.bin $(SMALL_ASM)
+	$(CC) $(CFLAGS) notes/049-multiline-codec-test.c -o /tmp/049-codec-parts
+	python3 tools/test-multiline-storage.py ./$(VM) programs/stored-multiline-editor.bin ./$(SMALL_ASM) /tmp/049-codec-parts

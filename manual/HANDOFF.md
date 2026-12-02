@@ -13,6 +13,31 @@
 
 以下は各作業時点の記録として保持する。
 
+## Day 49・複数行の保存・復元K2の実装・検証完了（2026-12-02）
+
+ユーザーが仕様案監査合格後に推奨12項目とDay 49を承認し、実装を指示した。
+[仕様](specs/049-multiline-storage.md)を確定して部品→VM統合→変換部品→新サンプルの順に確認。
+host136・VM136・変換569・I/O377件と既存回帰・自己テスト・cmp・047-smokeが通過。
+別ビルドVM/assembler・通常入口・monitor復帰/再起動も確認した。
+現在地は[ROADMAP](../ROADMAP.md#current-status)、検証は[解説](test-code-explanations/049-multiline-storage.md)、
+実行手順は[programs/README](../programs/README.md#day-49-複数行の保存と復元)を参照する。
+開始基準wp/codex-049-start.json、承認仕様控えwp/codex-049-approved-spec-before-code.md、変換規約控えwp/codex-049-codec-spec-before-code.md、
+コマンドwp/codex-049-evidence.json、生ログwp/codex-049-log-01.txt以降、報告wp/codex-completion-report.md。
+部品03/VM04/変換06/生成07/新対象08/別ビルド09/回帰10/自己テスト11/cmp12/047-smoke13。
+047-smokeは一時環境への新依存ヘッダコピー1項目だけを追加し、期待値を保持した。
+次はK2の監査結果またはユーザー指定を受けること。Lの仕様作成・記事・公開・コミットは自動で進めない。
+以下の記録は各作業当時の状態を保持する。
+
+## 段階K2・複数行の保存・復元の仕様案作成（2026-12-02）
+
+ユーザーの明示依頼で[Day 49仮番号の仕様案](specs/049-multiline-storage.md)を作成した。
+12項目とDay番号はユーザー判断待ち。次は案への判断を受け、承認前に実装しない。
+K1は最終監査合格・8d0c7c0へコミット済み。現在地/案の要点は[ROADMAP](../ROADMAP.md#current-status)を参照する。
+仕様案を再作成せず、記事作成・公開・次段階へ自動で進まない。
+開始基準wp/codex-k2-spec-start.json、照合wp/codex-k2-spec-evidence.json、
+生ログwp/codex-k2-spec-verification.log、報告wp/codex-completion-report.md。
+文書のみでコードテスト・ビルド・bin再生成は行っていない。以下の記録は各作業当時の状態を保持する。
+
 ## Day 48・メモリ内の複数行編集K1の実装・検証完了（2026-12-02）
 
 ユーザーがK1の推奨10項目とDay 48の番号を承認し、実装の継続を指示した。

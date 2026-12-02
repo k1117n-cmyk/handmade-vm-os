@@ -51,6 +51,7 @@
 | word-command-compare sample | 文字列比較を共通サブルーチンで行う外部プログラム | [specs/034-word-command-compare.md](specs/034-word-command-compare.md) |
 | word-command-loop sample | help / unknownの後に再入力する外部プログラム | [specs/035-word-command-loop.md](specs/035-word-command-loop.md) |
 | echoの.asm移行 | 文字列の連続配置・0x500バッファ・54ケース照合 | [specs/040-asm-echo-command.md](specs/040-asm-echo-command.md) |
+| 複数行の名前付き保存・復元 | K2のLF形式・512 byte転送12/13・全体検証後load反映 | [specs/049-multiline-storage.md](specs/049-multiline-storage.md) |
 | メモリ上の複数行編集 | 固定長8行・行番号で表示/挿入/置換/削除するK1 | [specs/048-multiline-editor.md](specs/048-multiline-editor.md) |
 | shellからeditorへの名前転送 | edit [name] / syscall 11・独立した子へ名前を渡し、save/loadの既定名にする | [specs/047-editor-name-transfer.md](specs/047-editor-name-transfer.md) |
 | 名前付き1行保存 | named-editorのsave/load [name]・syscall 9/10・部品152/VM152/I/O157件を確認済み | [specs/046-named-line-storage.md](specs/046-named-line-storage.md) |
@@ -85,6 +86,8 @@ Day 33 もサンプルプログラムの追加です。`tools/write-word-command
 [Day 46のテスト解説](test-code-explanations/046-named-line-storage.md)では、名前と本文の境界、失敗時保持、入力検出と検証記録を説明します。
 
 [Day 48のテスト解説](test-code-explanations/048-multiline-editor.md)では、行スロットの移動と入力・メモリ・スタックの検証を説明します。
+
+[Day 49のテスト解説](test-code-explanations/049-multiline-storage.md)では、hostのbyte転送とVM上の行列変換、失敗時保持を説明します。
 
 ## 使い分け
 
@@ -129,6 +132,8 @@ Day 33 もサンプルプログラムの追加です。`tools/write-word-command
 | `SYSCALL 9` | `R0`が指す1行を`R1`が指す名前のファイルへ保存する |
 | `SYSCALL 10` | `R1`が指す名前のファイルから1行を読み、`R0`が指す領域へ格納する |
 | `SYSCALL 11` | `R0`が指す起動名を独立した子のargument-editor.binへ渡して同期実行する |
+| `SYSCALL 12` | `R0`が指す最大512 byteを`R1`が指す名前のファイルへ保存する（`R2`はbyte数） |
+| `SYSCALL 13` | `R1`が指す名前のファイルから`R0`が指す領域へ読み込む（`R2`は容量、成功時に実長を返す） |
 | `JUMP` | PCを即値アドレスへ変更する |
 | `CALLI` | 戻り先PCをスタックへ積んで即値アドレスへ移動する |
 | `JZ` | zero flagが立っているときだけPCを即値アドレスへ変更する |

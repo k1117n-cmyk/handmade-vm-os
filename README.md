@@ -93,6 +93,7 @@ VMの起動・monitor・自己テストは[programs/READMEの共通手順](progr
 | <a id="day-46-名前を指定する1行保存読み込み"></a>46 | [名前を指定する1行保存・読み込み](programs/README.md#day-46-名前を指定する1行保存読み込み) |
 | <a id="day-47-shellからeditorへ名前を渡す"></a>47 | [shellからeditorへ名前を渡す](programs/README.md#day-47-shellからeditorへ名前を渡す) |
 | <a id="day-48-メモリ上の複数行編集"></a>48 | [メモリ上の複数行編集](programs/README.md#day-48-メモリ上の複数行編集) |
+| <a id="day-49-複数行の保存と復元"></a>49 | [複数行の保存と復元](programs/README.md#day-49-複数行の保存と復元) |
 
 ## 個別の練習コード
 
