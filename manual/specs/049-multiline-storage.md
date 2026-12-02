@@ -2,11 +2,10 @@
 
 ## 状態・対象・完了条件
 
-2026-12-02、仕様案の監査合格後、ユーザーが推奨12項目とDay 49の番号を承認した。
-512 byte固定、全体入力異常のEdit failed.、既存.gitignore維持、K1を保持した別サンプルを採用する。
-部品→VM統合→変換部品→新サンプル→入出力/回帰確認の順に実装する。
+Day 49では、複数行の本文を名前付きhostファイルへ保存し、明示loadで復元する。
+部品確認・VM統合・行列変換・新サンプルの入出力検証を対象とする。
 
-K1は[Day 48](048-multiline-editor.md)のメモリ内編集まで完了し、監査合格・8d0c7c0へコミット済み。
+[Day 48](048-multiline-editor.md)のメモリ内編集を引き継ぎ、保存・読み込みを追加する。
 K2の成功条件は、最大8行・各本文63 byteの行列を名前付きhostファイルへ保存し、
 再起動後の明示loadで同じ行数・各行のbyte列・空行を復元できること。
 不正ファイルやI/O失敗では現在の編集内容を保持することも成功条件に含む。
@@ -25,9 +24,9 @@ K2の成功条件は、最大8行・各本文63 byteの行列を名前付きhost
 - K1の8×64 byteスロット・0〜8行・1行0〜63 byte・表示/挿入/置換/削除と入力127 byteを継承する。
 - K2ではhostはbyte転送、VM上のeditorは行とファイル形式の変換・検証を担当する。
 
-## 承認済み12項目（2026-12-02）
+## 仕様と設計理由
 
-| # | 項目 | 採用仕様 | 比較案・理由 |
+| # | 項目 | 仕様 | 比較案・理由 |
 |---|---|---|---|
 | 1 | 新サンプル・起動 | programs/stored-multiline-editor.asm/.binを別途追加。直接/monitor起動のみ。起動時0行、自動load/saveなし | K1のbyteと比較用動作を保持。shell接続・起動名転送は本段階へ追加せず、旧editの起動先を維持 |
 | 2 | 行容量 | K1と同じ8行×64 byte、各本文0〜63 byte、本文合計最大504 byte | 容量増大や可変長配列を同時に導入しない |
@@ -70,7 +69,7 @@ LFは1行を確定し、最終LFの後に暗黙の空行を追加しない。
 ## SYSCALL 12/13のABI
 
 命令byteは12が60 00 00 0C、13が60 00 00 0D。実装・検証は末尾に記録する。
-12/13はこの承認で採用し、未実装7を再利用しない。
+12/13を使用し、未実装7は再利用しない。
 
 | 項目 | 12: save | 13: load |
 |---|---|---|
@@ -226,12 +225,12 @@ load失敗時はtemporaryの1行を保持し、途中までの行列を表示し
 
 名前準備は入力バッファ内のLF確定済み・超過/NULなしの文字列を受ける。
 encode/decode/commitはleaf、名前準備から文字検査を呼ぶ。最大CALLI3段/12 byte以内を実行中のSPで検査する。
-上記規約の保存版はwp/codex-049-codec-spec-before-code.md。部品のasmは新サンプル内のマーカー間を抽出して検証する。
+部品のasmは新サンプル内のマーカー間を抽出して検証する。
 
 ## 実装・検証順序
 
-1. 2026-12-02承認済みの12項目とDay番号に従う。
-2. 仕様に部品ごとの引数/戻り値/変更・保持レジスタ/メモリ/スタック規約を記し、その保存版を残す。
+1. 本カードの保存形式・転送ABI・失敗時保持・配置を確認する。
+2. 部品ごとの引数・戻り値・変更/保持するレジスタ・メモリ・スタック規約に従って実装する。
 3. hostの名前付きbyte転送部品を小さく検証する。既存named-line-storage.hの名前文法は継承し、旧9/10を改変しない。
    0/1/511/512/513 byte、容量未満/ちょうど/超過、容量0と空/非空、NUL/CR/LFを含む任意byte、
    名前1/31/32 byte・空・終端不足・文字種、アドレス0/末尾/末尾の次/UINT32_MAX・重複、
@@ -247,17 +246,13 @@ encode/decode/commitはleaf、名前準備から文字検査を呼ぶ。最大CA
    テストでは一時作業ディレクトリを使い、指定ファイル以外の集合/内容保持を確認する。
 7. 全byte再アセンブル一致、サイズ/命令/文字列の実測、別ビルドVM/assembler、Makefileの通常入口を確認。
    K1部品226・I/O282とHANDOFFのDay 48完了記録が参照するDay 47回帰セット全体・自己テスト・既存cmp・047-smokeを最低回帰とする。
-8. 仕様/解説・programs/README・トップREADME/manual索引・ROADMAP/HANDOFF/WORKLOGを役割別に更新して監査へ回す。
-   記事作成・公開・コミット、次の段階はユーザーの指示に従う。
+8. 仕様・解説と実行手順へ実測値と検証結果を記録する。
 
 実装対象はnotes/named-byte-storage.h、notes/049-multiline-storage-test.c、notes/vm.cの入口追加、
 notes/049-multiline-codec-test.c、新stored-multiline-editor.asm/.bin、
 tools/test-multiline-codecs.py、tools/test-multiline-storage.pyとMakefile。
 
-## 確定事項と対象外
-
-上表の12項目とDay 49番号は2026-12-02承認済み。
-K1の規約を変える必要や、ここにない外部仕様の判断が実装時に生じたら、追加判断を求める。
+## 対象外
 
 起動名の転送とshellへの接続は、K2成功条件に必要なファイル復元と分け、本段階では対象外。
 必要なら新起動先/配置/ABIを別途設計する。SYSCALL 11に新binを差し替えない。
@@ -283,10 +278,9 @@ stdout全文・stderr・終了コード・保存ファイル全byte・本体行�
 再アセンブル全byte一致、別ビルドVM/assembler、monitor復帰/再起動、Makefile通常入口を確認。
 既存回帰・自己テスト・既存cmp・047-smokeも通過した。
 047-smokeの一時環境へ新依存named-byte-storage.hをコピーする1項目だけを追加し、旧期待値は保持した。
-旧サンプル/テスト/bin/assembler/.gitignoreは保持。L以降・記事・公開・コミットは未実施で、K2の監査結果を待つ。
+旧サンプル/テスト/bin/assemblerのbyteを保持し、.gitignoreも変更していない。
 
-開始基準wp/codex-049-start.json。承認仕様控えwp/codex-049-approved-spec-before-code.md、
-変換規約控えwp/codex-049-codec-spec-before-code.md、統合前の部品実体wp/codex-049-codecs-tested.asm。
+開始基準wp/codex-049-start.json、統合前の部品実体wp/codex-049-codecs-tested.asm。
 コマンド/終了コードwp/codex-049-evidence.json、生ログwp/codex-049-log-01.txt以降。
 部品先行03、VM04、変換先行06、生成07、変換/新I/O08、別ビルド09、既存回帰10、
 自己テスト11、既存cmp12、047-smoke13。[解説](../test-code-explanations/049-multiline-storage.md)も参照。

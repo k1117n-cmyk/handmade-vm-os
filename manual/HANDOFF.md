@@ -13,6 +13,16 @@
 
 以下は各作業時点の記録として保持する。
 
+## 読者向け文書と内部の作業記録の書き分け修正（2026-12-02）
+
+ユーザーの指摘で、2026-12-01の743f9e3がDay 41〜47から承認経緯・作業指示を除いた整理だったことを確認した。
+Day 48/49で再混入した同種の文言を仕様・解説・ROADMAPから除き、機能と技術上の規約を説明する形へ戻した。
+manual/DOC_UPDATE_CHECKLIST.mdとwp/指示書/codex指示書.mdへ書き分けと保存後確認の恒常ルールを明記した。
+内部の承認/監査/公開・コミット判断は本記録・WORKLOG・wpへ保持する。既存の作業履歴は変更していない。
+開始基準wp/codex-reader-docs-start.json、差分wp/codex-reader-docs.diff、照合wp/codex-reader-docs-evidence.json、
+生ログwp/codex-reader-docs-verification.log、報告wp/codex-completion-report.md。
+文書のみでコードテスト・ビルド・bin再生成は行わない。コミット・pushは行っていない。
+
 ## Day 49・複数行の保存・復元K2の実装・検証完了（2026-12-02）
 
 ユーザーが仕様案監査合格後に推奨12項目とDay 49を承認し、実装を指示した。
