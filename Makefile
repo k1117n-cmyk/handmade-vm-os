@@ -27,7 +27,8 @@ ASM_PROGRAMS := \
 	programs/editor.asm \
 	programs/named-editor.asm \
 	programs/argument-shell.asm \
-	programs/argument-editor.asm
+	programs/argument-editor.asm \
+	programs/multiline-editor.asm
 
 BIN_PROGRAMS := $(ASM_PROGRAMS:.asm=.bin)
 DATA_PROGRAMS := programs/echo-command.bin programs/word-command-loop.bin programs/word-command-compare.bin programs/boot-message.bin programs/line-buffer.bin programs/word-command.bin programs/word-command-subroutine.bin
@@ -276,3 +277,15 @@ test-editor-name-transfer: $(VM) programs/argument-shell.bin programs/argument-e
 	$(CC) $(CFLAGS) -DTRANSFER_VM_TEST notes/047-editor-name-transfer-test.c -o /tmp/047-transfer-vm
 	/tmp/047-transfer-vm
 	python3 tools/test-editor-name-transfer.py ./$(VM) programs/argument-shell.bin programs/argument-editor.bin programs/run-child.bin ./$(SMALL_ASM)
+
+.PHONY: run-multiline-editor test-multiline-editor-parts test-multiline-editor
+run-multiline-editor: $(VM) programs/multiline-editor.bin
+	./$(VM) programs/multiline-editor.bin
+
+test-multiline-editor-parts: $(SMALL_ASM)
+	$(CC) $(CFLAGS) notes/048-multiline-editor-test.c -o /tmp/048-multiline-parts
+	python3 tools/test-multiline-parts.py ./$(SMALL_ASM) /tmp/048-multiline-parts
+
+test-multiline-editor: $(VM) programs/multiline-editor.bin $(SMALL_ASM)
+	$(CC) $(CFLAGS) notes/048-multiline-editor-test.c -o /tmp/048-multiline-parts
+	python3 tools/test-multiline-editor.py ./$(VM) programs/multiline-editor.bin ./$(SMALL_ASM) /tmp/048-multiline-parts

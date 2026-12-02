@@ -51,6 +51,7 @@
 | word-command-compare sample | 文字列比較を共通サブルーチンで行う外部プログラム | [specs/034-word-command-compare.md](specs/034-word-command-compare.md) |
 | word-command-loop sample | help / unknownの後に再入力する外部プログラム | [specs/035-word-command-loop.md](specs/035-word-command-loop.md) |
 | echoの.asm移行 | 文字列の連続配置・0x500バッファ・54ケース照合 | [specs/040-asm-echo-command.md](specs/040-asm-echo-command.md) |
+| メモリ上の複数行編集 | 固定長8行・行番号で表示/挿入/置換/削除するK1 | [specs/048-multiline-editor.md](specs/048-multiline-editor.md) |
 | shellからeditorへの名前転送 | edit [name] / syscall 11・独立した子へ名前を渡し、save/loadの既定名にする | [specs/047-editor-name-transfer.md](specs/047-editor-name-transfer.md) |
 | 名前付き1行保存 | named-editorのsave/load [name]・syscall 9/10・部品152/VM152/I/O157件を確認済み | [specs/046-named-line-storage.md](specs/046-named-line-storage.md) |
 | shell / editorの分離 | edit / syscall 8・独立editor・明示save/load・shellへの復帰 | [specs/045-shell-editor.md](specs/045-shell-editor.md) |
@@ -82,6 +83,8 @@ Day 32 もサンプルプログラムの追加なので、対応するコード�
 Day 33 もサンプルプログラムの追加です。`tools/write-word-command-subroutine-bin.c` が `programs/word-command-subroutine.bin` を生成します。解説は [test-code-explanations/033-word-command-subroutine.md](test-code-explanations/033-word-command-subroutine.md) にあります。
 
 [Day 46のテスト解説](test-code-explanations/046-named-line-storage.md)では、名前と本文の境界、失敗時保持、入力検出と検証記録を説明します。
+
+[Day 48のテスト解説](test-code-explanations/048-multiline-editor.md)では、行スロットの移動と入力・メモリ・スタックの検証を説明します。
 
 ## 使い分け
 

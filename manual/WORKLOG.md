@@ -4,6 +4,34 @@
 
 次回再開に必要な短い情報は [HANDOFF.md](HANDOFF.md) に置きます。
 
+## Day 48・メモリ内の複数行編集K1を実装・検証（2026-12-02）
+
+ユーザーがK1の推奨10項目とDay 48の番号を承認し、実装の継続を指示した。
+[仕様](specs/048-multiline-editor.md)を確定し、部品226件を確認してから新multiline-editorへ統合した。
+入出力282件と既存Day 47回帰セット・自己テスト・cmp・047-smokeが通過。
+別ビルドVM/assembler、Makefile起動入口、monitor復帰・再起動も確認した。
+生成物と行操作の検証内容は[解説](test-code-explanations/048-multiline-editor.md)を参照する。
+新binは463命令1852 byte＋13文字列323 byte＝2175 byte、末尾の次0x87F<=0x2000。
+再アセンブル全byte一致を確認し、旧ソース/テスト/binを開始時ハッシュで保持した。
+初回計測はEOF時SPの誤った期待で失敗し、既存停止規約に合わせて修正・再実行した。製品asm/binとケース定義は保持。
+開始基準wp/codex-048-start.json（直前の仕様案/文書変更を含む）、
+コマンド/終了コードwp/codex-048-evidence.json、生ログwp/codex-048-log-01.txt以降、
+報告wp/codex-completion-report.md。部品先行03、対象最終06、別ビルド07、回帰08、自己テスト09、cmp10、047-smoke11。
+次は監査結果またはユーザー指定を受けること。K2の仕様作成・実装、記事作成・公開・コミットは自動で進めない。
+
+## 段階K・複数行編集の仕様案（2026-12-02）
+
+ユーザーの依頼によりmanual/specs/048-multiline-editor.mdを作成。
+K1のメモリ内編集とK2の保存拡張を分け、8行×各63 byte・固定長スロット・
+行番号による表示/挿入/置換/削除・直接起動の新サンプルを推奨案とした。
+K1の10項目とDay 48仮番号は未承認。K2の保存形式・転送ABI・名前と起動接続は後段の未決事項。
+ROADMAPに仕様案作成済み/未実装を反映し、manual索引とHANDOFFへ参照先を追加した。
+既存仕様・実装・テスト・bin・記事は保持。文書のみのためコードテスト・ビルド・再生成は実施せず、
+保存後の節全体・関連状態の検索・差分・リンク・開始時ハッシュとサイズを照合した。
+開始基準wp/codex-k-spec-start.json、生ログwp/codex-k-spec-verification.log、
+証拠wp/codex-k-spec-evidence.json、報告wp/codex-completion-report.md。
+次はユーザーの仕様判断。実装・記事作成・公開・コミットは行っていない。
+
 ## 実行説明と現在地の集約（2026-12-01）
 
 サンプルの実行・再生成・テスト手順はprograms/README.md、実装の現在地と次の候補はROADMAP.mdのcurrent-statusへ集約した。

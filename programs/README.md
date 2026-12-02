@@ -716,3 +716,56 @@ SYSCALL 11は親R0の32 byte名前領域を検証し、固定programs/argument-e
 新shellは254命令1016 byte＋14文字列287 byte＝1303 byte、新editorは310命令1240 byte＋18文字列408 byte＝1648 byte。
 どちらも命令・文字列末尾の次<=0x800で、再アセンブル一致を確認しています。
 [仕様](../manual/specs/047-editor-name-transfer.md)と[解説](../manual/test-code-explanations/047-editor-name-transfer.md)を参照してください。
+
+
+## Day 48 メモリ上の複数行編集
+
+multiline-editorは直接起動する複数行編集サンプルです。最大8行・各63 byteで、
+1始まりの行番号を使って表示・挿入・置換・削除します。本文はメモリ内だけに保持し、
+quit/EOFで破棄します。保存・読み込みとshellからの起動は、このサンプルにはありません。
+
+```sh
+make run-multiline-editor
+```
+
+操作例（Multiline>に入力）:
+
+```text
+insert 1 alpha
+insert 2 gamma
+insert 2 beta
+show
+replace 2 B
+insert 4
+show 4
+delete 1
+show
+quit
+```
+
+最初のshowは1: alpha、2: beta、3: gammaを各行に表示します。
+最後のshowは1: B、2: gamma、3: （空行）です。
+show単独は全行、show nは1行だけ。insert nはnの直前、末尾へは現在の行数+1を指定します。
+replace nは1行を置換、delete nは削除して後続の番号を詰めます。
+insert n / replace nの本文省略は空行です。次の入力行を本文として読む動作はありません。
+本文を渡すときは番号後の最初の半角空白1個が区切りで、その後の先頭・末尾空白を保持します。
+
+行番号は1〜9の1桁で、実際に存在する範囲へ制限します。9は挿入時も満杯なので拒否します。
+不正番号・本文64 byte以上・入力全体127 byte超過・NULではEdit failed.を表示して行列を保持します。
+超過してもLFまで入力を消費し、次のプロンプトで続けられます。CRは無視し、本文長はbyte単位です。
+空の文書のshowはEmpty buffer.、空行1つは「1: 」を表示します。
+helpでコマンド一覧を表示します。save/load/setと未知のコマンドはUnknown commandです。
+
+再生成と検証:
+
+```sh
+make tools/small-asm
+./tools/small-asm programs/multiline-editor.asm programs/multiline-editor.bin
+make test-multiline-editor-parts test-multiline-editor
+```
+
+monitorでは引数なしのVMにprograms/multiline-editor.binを入力して起動できます。
+終了後はmonitorへ戻り、再起動すると0行です。既存shellのeditの起動先は変えていません。
+部品226・入出力282ケースを確認し、463命令1852 byte＋13文字列323 byte＝2175 byte、
+末尾の次0x87F<=0x2000。再アセンブル全byte一致と別ビルドVMを確認しました。
+[仕様](../manual/specs/048-multiline-editor.md)と[解説](../manual/test-code-explanations/048-multiline-editor.md)を参照してください。

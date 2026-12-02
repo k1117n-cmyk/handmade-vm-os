@@ -13,6 +13,30 @@
 
 以下は各作業時点の記録として保持する。
 
+## Day 48・メモリ内の複数行編集K1の実装・検証完了（2026-12-02）
+
+ユーザーがK1の推奨10項目とDay 48の番号を承認し、実装の継続を指示した。
+[仕様](specs/048-multiline-editor.md)を確定し、部品226件を確認してから新multiline-editorへ統合した。
+入出力282件と既存Day 47回帰セット・自己テスト・cmp・047-smokeが通過。
+別ビルドVM/assembler、Makefile起動入口、monitor復帰・再起動も確認した。
+生成物と行操作の検証内容は[解説](test-code-explanations/048-multiline-editor.md)、
+現在地と次の候補は[ROADMAP](../ROADMAP.md#current-status)を参照する。
+初回計測はEOF時SPの誤った期待で失敗し、既存停止規約に合わせて修正・再実行した。製品asm/binとケース定義は保持。
+開始基準wp/codex-048-start.json（直前の仕様案/文書変更を含む）、
+コマンド/終了コードwp/codex-048-evidence.json、生ログwp/codex-048-log-01.txt以降、
+報告wp/codex-completion-report.md。部品先行03、対象最終06、別ビルド07、回帰08、自己テスト09、cmp10、047-smoke11。
+次は監査結果またはユーザー指定を受けること。K2の仕様作成・実装、記事作成・公開・コミットは自動で進めない。
+
+## 段階K・複数行編集の仕様案作成（2026-12-02）
+
+ユーザーの明示依頼で[Day 48仮番号の仕様案](specs/048-multiline-editor.md)を作成した。
+K1のメモリ内編集とK2の保存拡張を分け、K1の10項目と仮番号はユーザー判断待ち。
+次は仕様案への判断を受けて反映すること。案の再作成や、承認前の実装を行わない。
+現在地と分割方針は[ROADMAP](../ROADMAP.md#current-status)を参照する。
+開始基準wp/codex-k-spec-start.json、照合生ログwp/codex-k-spec-verification.log、
+証拠wp/codex-k-spec-evidence.json、報告wp/codex-completion-report.md。
+文書のみでコードテスト・ビルド・bin再生成は実施していない。
+
 ## 第27回と周辺記録の整理（2026-12-01）
 
 第27回の構成案・本文を作成済み。初稿後にユーザーが地の文を改稿し、指摘したロード順/標準入力EOFの説明2か所を修正済み。13個のコードブロックは保持している。
