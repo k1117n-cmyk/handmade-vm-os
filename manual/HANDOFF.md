@@ -13,6 +13,81 @@
 
 以下は各作業時点の記録として保持する。
 
+## Day 51・詳細仕様の監査合格と終了点（2026-12-02）
+
+ユーザーから詳細仕様・参照修正・具体ABI採用記録の監査合格、指摘なしと報告された。
+ユーザーの指定に従い、監査済み6文書と本終了記録をコミットして終了する。051の実装/テストは未着手。
+次回は051の確定規約に沿ったVM部品実装と個別検証から。記事は053の実装/検証/監査後に作成する。
+既存未追跡day49-demo.txt、記事/wp記録/媒体はコミット対象に含めない。
+コミット結果と終了時状態はwp/codex-completion-report.md、開始記録はwp/codex-051-close-start.json、生ログはwp/codex-051-close.logを参照する。
+
+## Day 51・案Bの具体ABIを確認（2026-12-02）
+
+ユーザーが「ではそれで行きましょう」と回答し、fs_mount/fs_listの0成功/1読込I/O失敗/2形式不正と、最初の失敗で復帰する具体設計を採用した。
+header不正なら2で復帰しdirectoryを読まない。仕様本文は既にこの内容のため変更なし。052側での受取/公開0/1/通知への対応は未決のまま。
+051の実装前確認は完了。次の工程は051のVM部品実装と個別検証。実装・テストは本記録作業では未実施。
+開始wp/codex-051-abi-confirm-start.json、編集/検証wp/codex-051-abi-confirm.py、生ログwp/codex-051-abi-confirm.log、差分wp/codex-051-abi-confirm.diff。
+
+## Day 51・確定時の参照記録を修正（2026-12-02）
+
+監査指摘に従い、052の「Day51案/詳細未決」の参照をDay51規約へ訂正した。
+fs_mount/fs_listの0/1/2とfs_formatの0/1を明記し、L3での受取・公開0/1や通知への対応は052の未決事項に残した。
+051の不要な互換idを削除し、ROADMAP/052のリンクはL2詳細規約の見出しへ更新した。
+051の0/1/2と最初の失敗での復帰・header不正時のdirectory未読は、案Bの選択後に具体化した内容としてユーザーへ確認を提示した。
+この確認の返答を待ち、実装は開始しない。コード・媒体・記事は変更なし。
+開始wp/codex-051-record-fix-start.json、編集/検証wp/codex-051-record-fix.py、生ログwp/codex-051-record-fix.log、差分wp/codex-051-record-fix.diff。
+
+## Day 51・D8採用と詳細規約の確定（2026-12-02）
+
+ユーザーの「現在編んで」は直前に比較した「現在案で」と解釈し、D8の部品検証＋統合検証＋既存回帰を採用した。
+D1〜D8が揃ったため051を仕様案から詳細規約へ整理し、索引を更新。件数/サイズ/実CALLI段数は実装後の測定事項として残す。
+今回の作業は文書への反映のみ。次の工程は051のVM部品実装・小さい検証から。記事は053の実装/検証/監査後の方針を保持する。
+開始wp/codex-051-finalize-start.json、編集/検証wp/codex-051-finalize.py、生ログwp/codex-051-finalize.log、差分wp/codex-051-finalize.diff。
+
+## Day 51・D7の採用を反映（2026-12-02）
+
+ユーザーが2段/3段/4段以上の比較後にD7の最大3段・12 byteを採用した。
+051仕様とROADMAPの決定済み/未確定を更新した。残る判断はD8。次はD8の説明。実装は未着手。
+開始wp/codex-051-d7-start.json、編集/検証wp/codex-051-d7.py、生ログwp/codex-051-d7.log、差分wp/codex-051-d7.diff。
+
+## Day 51・D6の採用を反映（2026-12-02）
+
+ユーザーがD6を採用。コード/定数は0x0000〜0x3FFF、FS作業は0x4000〜0x47FF、入力/フラグは0x5300〜0x5381へ分離する。
+051仕様とROADMAPの決定済み/未確定を更新した。残る判断はD7・D8。次はD7の説明。実装は未着手。
+開始wp/codex-051-d6-start.json、編集/検証wp/codex-051-d6.py、生ログwp/codex-051-d6.log、差分wp/codex-051-d6.diff。
+
+## Day 51・D4の採用を反映（2026-12-02）
+
+ユーザーがD4を採用。header無効化→block 1〜15消去→正規headerの17 write、最初の失敗で中止し自動再試行しない。
+051仕様とROADMAPの決定済み/未確定を更新した。残る判断はD6〜D8。次はD6の説明。実装は未着手。
+開始wp/codex-051-d4-start.json、編集/検証wp/codex-051-d4.py、生ログwp/codex-051-d4.log、差分wp/codex-051-d4.diff。
+
+## Day 51・D3の採用を反映（2026-12-02）
+
+ユーザーがD3を採用。lsの役割は名前・実長の一覧のまま、毎回header→directoryを読み直し、全検査成功後だけ一覧を出す。
+051仕様とROADMAPの決定済み/未確定を更新した。残る判断はD4・D6〜D8。次はD4の説明。実装は未着手。
+開始wp/codex-051-d3-start.json、編集/検証wp/codex-051-d3.py、生ログwp/codex-051-d3.log、差分wp/codex-051-d3.diff。
+
+## Day 51・D1/D2/D5の採用内容を反映（2026-12-02）
+
+ユーザーが順にD1のhelp追加、D2の比較部品流用/入力部品別名移植、D5の案Bを選択した。
+051仕様へ反映し、案Bのfs_mount/fs_listを0成功/1読込I/O失敗/2形式不正へ具体化した。
+validator/fs_formatと052/053の公開FS部品の0/1契約は保持する。
+D3・D4・D6〜D8は未判断。次はD3から順に説明して判断を受ける。実装へは進めていない。
+開始wp/codex-051-decisions-start.json、編集/検証wp/codex-051-decisions.py、
+生ログwp/codex-051-decisions.log、差分wp/codex-051-decisions.diff、報告wp/codex-completion-report.md。
+
+## Day 51・詳細仕様案の具体化（2026-12-02）
+
+再開点に従いmanual/specs/051-disk-directory.mdへD1〜D8の推奨案を追記した。
+fs_mount/fs_format/fs_listとvalidatorの契約、固定scratch、最大CALLI3段/12 byte、
+入力127 byte、mkfs YES完全一致、通知全文、名前と十進実長の一覧、故障注入条件を提案した。
+既定の媒体形式・共通13項目を保持。詳細は未確定のままで、次は本詳細案の監査とユーザー判断を受ける。
+051のコード/テスト/binは作成せず、既存disk.img・記事へ変更なし。文書のみのためビルド・回帰は実行していない。
+開始基準wp/codex-051-detail-start.json、編集wp/codex-051-detail-edit.py、
+保存後検証wp/codex-051-detail-verification.log、差分wp/codex-051-detail.diff、報告wp/codex-completion-report.md。
+現在地はROADMAP、記事の配分と全実装後の執筆方針はarticles/ROADMAP.mdを参照する。
+
 ## 作業終了時の再開点（2026-12-02）
 
 ユーザーから050実装の指摘修正監査は合格・指摘なしと報告された。

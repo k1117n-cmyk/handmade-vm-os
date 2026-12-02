@@ -52,7 +52,7 @@
 | word-command-loop sample | help / unknownの後に再入力する外部プログラム | [specs/035-word-command-loop.md](specs/035-word-command-loop.md) |
 | echoの.asm移行 | 文字列の連続配置・0x500バッファ・54ケース照合 | [specs/040-asm-echo-command.md](specs/040-asm-echo-command.md) |
 | Day 50・L1 | ブロック入出力とL共通設計 | [specs/050-block-storage.md](specs/050-block-storage.md) |
-| Day 51・L2（仕様案） | 媒体形式・初期化・ディレクトリ一覧 | [specs/051-disk-directory.md](specs/051-disk-directory.md) |
+| Day 51・L2（仕様確定・未実装） | 媒体形式・初期化・ディレクトリ一覧 | [specs/051-disk-directory.md](specs/051-disk-directory.md) |
 | Day 52・L3（仕様案） | 名前付きファイルの保存・読み込み・削除 | [specs/052-fixed-slot-filesystem.md](specs/052-fixed-slot-filesystem.md) |
 | Day 53・L4（仕様案） | 自作FSと複数行editorの接続 | [specs/053-disk-multiline-editor.md](specs/053-disk-multiline-editor.md) |
 | 複数行の名前付き保存・復元 | K2のLF形式・512 byte転送12/13・全体検証後load反映 | [specs/049-multiline-storage.md](specs/049-multiline-storage.md) |
