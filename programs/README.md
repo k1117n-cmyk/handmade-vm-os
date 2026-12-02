@@ -820,3 +820,66 @@ host部品136・VM経由136・変換569・I/O377件が通過しました。
 711命令2844 byte＋20文字列479 byte＝3323 byte、末尾の次0xCFB<=0x2000。
 再アセンブル全byte一致、別ビルドVM、monitor再起動と通常起動入口も確認済みです。
 [仕様](../manual/specs/049-multiline-storage.md)と[解説](../manual/test-code-explanations/049-multiline-storage.md)を参照してください。
+
+## Day 50 仮想ディスクのブロック入出力
+
+block-demoは、作業ディレクトリのdisk.imgへ512 byteを保存し、VMを起動し直して読み戻すサンプルです。
+hostはブロック番号だけを受け取り、ファイル名やディレクトリの管理はまだ行いません。
+C11の排他的ファイル作成（fopenのxモード）に対応するCライブラリを使います。
+
+リポジトリ直下でビルドし、初回だけ媒体を新規作成します。
+
+```sh
+make
+./tools/create-disk-image disk.img
+./handmade-vm programs/block-demo.bin
+```
+
+作成成功時は `Created disk image: disk.img (8192 bytes)` と表示されます。
+既にdisk.imgがある場合、作成ツールは `Create failed.` で拒否して内容を保持します。
+既存の媒体を使うときは作成コマンドを省略してください。自動削除・自動初期化はしません。
+
+起動後にwriteとquitを入力します。以下は端末で入力した文字も含む表示例です。
+
+```text
+Block> write
+Written: block 15, 512 bytes.
+Block> quit
+Goodbye from block demo
+CPU halted.
+```
+
+同じ作業ディレクトリで、もう一度起動します。
+
+```sh
+./handmade-vm programs/block-demo.bin
+```
+
+```text
+Block> read
+Read verified: block 15, 512 bytes.
+Block> quit
+Goodbye from block demo
+CPU halted.
+```
+
+`Read verified` は、媒体から読んだ512 byteが00〜FFを2回並べたパターンと全て一致した通知です。
+writeはblock 15だけを書き、readは書き込みません。一時ファイルの内容を手で調べる必要はありません。
+同じVM内でのwrite→readでも確認できますが、起動し直すとメモリに残った内容による見かけの成功と区別できます。
+
+help / write / read / quitは完全一致で、引数や前後の空白を付けません。
+入力は127 byteまで、CRは無視しLFで確定。超過/NULではInput rejected.、未知コマンドはUnknown command.です。
+媒体の欠落・サイズ不正・I/O失敗ではRead failed./Write failed.、正常に読めても内容が違う場合はRead mismatch.です。
+失敗後も続行でき、quit/EOFで自動保存しません。作成途中やwrite途中の失敗で旧媒体の完全性は保証しません。
+
+monitorでは `./handmade-vm` から `programs/block-demo.bin` を指定できます。停止後はhost側monitorへ戻ります。
+直接起動のMakefile入口は `make run-block-demo` です。再生成・自動テストは次のとおりです。
+
+```sh
+./tools/small-asm programs/block-demo.asm programs/block-demo.bin
+make test-block-storage-parts test-block-demo-parts test-block-demo
+```
+
+host102/VM100/作成部品6・guest部品38・I/O/作成CLI73ケース。binは150命令・14文字列・900 byteです。
+自動テストの隔離用一時媒体はテスト側で管理し、読者の手動確認には使いません。
+[仕様](../manual/specs/050-block-storage.md)と[解説](../manual/test-code-explanations/050-block-storage.md)を参照してください。

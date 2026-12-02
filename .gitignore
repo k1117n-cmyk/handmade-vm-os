@@ -20,3 +20,6 @@ articles/
 /build/
 /dist/
 wp/
+
+/disk.img
+/tools/create-disk-image

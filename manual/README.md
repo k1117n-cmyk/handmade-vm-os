@@ -51,6 +51,10 @@
 | word-command-compare sample | 文字列比較を共通サブルーチンで行う外部プログラム | [specs/034-word-command-compare.md](specs/034-word-command-compare.md) |
 | word-command-loop sample | help / unknownの後に再入力する外部プログラム | [specs/035-word-command-loop.md](specs/035-word-command-loop.md) |
 | echoの.asm移行 | 文字列の連続配置・0x500バッファ・54ケース照合 | [specs/040-asm-echo-command.md](specs/040-asm-echo-command.md) |
+| Day 50・L1 | ブロック入出力とL共通設計 | [specs/050-block-storage.md](specs/050-block-storage.md) |
+| Day 51・L2（仕様案） | 媒体形式・初期化・ディレクトリ一覧 | [specs/051-disk-directory.md](specs/051-disk-directory.md) |
+| Day 52・L3（仕様案） | 名前付きファイルの保存・読み込み・削除 | [specs/052-fixed-slot-filesystem.md](specs/052-fixed-slot-filesystem.md) |
+| Day 53・L4（仕様案） | 自作FSと複数行editorの接続 | [specs/053-disk-multiline-editor.md](specs/053-disk-multiline-editor.md) |
 | 複数行の名前付き保存・復元 | K2のLF形式・512 byte転送12/13・全体検証後load反映 | [specs/049-multiline-storage.md](specs/049-multiline-storage.md) |
 | メモリ上の複数行編集 | 固定長8行・行番号で表示/挿入/置換/削除するK1 | [specs/048-multiline-editor.md](specs/048-multiline-editor.md) |
 | shellからeditorへの名前転送 | edit [name] / syscall 11・独立した子へ名前を渡し、save/loadの既定名にする | [specs/047-editor-name-transfer.md](specs/047-editor-name-transfer.md) |
@@ -188,3 +192,5 @@ Day 47はshellからeditorへの名前転送です。[仕様](specs/047-editor-n
 `make run-argument-shell`のedit [name]で起動名を渡し、明示save/loadの既定名として使います。
 `make test-editor-name-transfer-parts test-editor-name-transfer`でロード16・名前88・VM経由37・入出力445ケースを確認します。
 argument-shellは254命令・14文字列・1303 byte、argument-editorは310命令・18文字列・1648 byteです。
+
+[Day 50のテスト解説](test-code-explanations/050-block-storage.md)では、ブロック転送の境界・故障、guestの全byte照合とスタック、再起動復元の検査を説明します。

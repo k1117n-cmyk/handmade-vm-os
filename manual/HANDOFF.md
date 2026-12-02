@@ -13,6 +13,143 @@
 
 以下は各作業時点の記録として保持する。
 
+## 作業終了時の再開点（2026-12-02）
+
+ユーザーから050実装の指摘修正監査は合格・指摘なしと報告された。
+最終件数はhost102/VM100/作成部品6/guest38/I/O73。仕様・解説・実行手順・索引・現在地はこの到達点と一致する。
+ユーザーの利用枠節約の指定により、ここでコミットして終了する。051は仕様カードの読取りだけで、詳細案の追記や実装はしていない。
+次回は051の詳細未決事項の仕様案化から再開する。050→053の順次実装・段階監査と、記事は全実装後の方針を保持。
+記事・wp記録・disk.imgはGit管理外のまま保持し、既存の未追跡day49-demo.txtをコミット対象にしない。
+本コミットの結果と終了時の状態はwp/codex-completion-report.mdを参照する。
+
+## Day 50・実装監査の指摘3件を修正（2026-12-02）
+
+host/VMの検証に00〜FF反復のread/write2件を追加し、host102/VM100/作成部品6が通過。
+既存ケース・期待値を保持。前の実装記録の100/98は追加前の実行値として残す。
+トップREADMEのDay50アンカーを追加し、ROADMAPの保持対象へ14/15を加え、L仕様案の表現を修正。
+仕様/解説/操作手順/現在地の必要箇所を最新件数へ更新。製品コード/asm/bin/媒体は保持。
+採用指示の会話転記はwp/codex-050-adoption-context.md。再承認を求めず既存承認を参照する。
+開始基準wp/codex-050-implementation-audit-start.json、テストwp/codex-050-implementation-audit-tests.log、
+差分wp/codex-050-implementation-audit.diff、照合wp/codex-050-implementation-audit-verification.log、報告wp/codex-completion-report.md。
+次は指摘修正の監査を受ける。051以降の実装や記事作成には進めていない。
+
+## Day 50・ブロック入出力の実装・検証（2026-12-02）
+
+ユーザーが共通13項目・D1〜D9・Day50〜53を採用し実装を指示した。050を確定して部品→VM→guest→サンプルの順で実装した。
+host100/VM98/作成部品6/guest38/I/O・作成CLI73件と既存回帰/自己テスト/cmp/047・049-smokeが通過。
+最初のhostテストはmacOSのmkdtemp宣言条件不足でコンパイル失敗。テスト側を修正し成功、失敗ログも保持。
+全0/FFのread/write4件を追加。初回ログはhost小配列/作成部品も含む混合集計102件、追加後106件だった。
+最終集計でhost100/VM入口98/作成部品6へ区別し、VM実行としての二重計上を除いた。ケース削除・期待値緩和はしていない。
+block-demo.binは150命令600 byte＋14文字列300 byte＝900 byte、末尾0x384<=0x4000。再アセンブル全byte一致。
+直接/monitor再起動、独立ビルドVM/assembler/作成ツール、Makefileの通常入口を確認した。
+読者と同じリポジトリ直下でdisk.imgを新規作成→write/quit→別起動read/quitを実行し、全stdoutと媒体全byteを確認。
+媒体8192 byteは作業ディレクトリに保持。既存disk.imgが無いことを検査してから作成し、別の保存ファイルへ触れていない。
+.gitignoreへ生成媒体とツール実行ファイルを追加。既存047/049-smokeは新依存headerコピーだけ追加し、期待値を保持。
+現在地はROADMAP、操作はprograms/README、仕様/解説は050の各カードを参照する。
+開始基準wp/codex-050-start.json、実行台帳wp/codex-050-commands.json、生ログwp/codex-050-*.log、
+guest先行部品wp/codex-050-parts-tested.asm、ローカル実演wp/codex-050-local-demo-evidence.json、報告wp/codex-completion-report.md。
+次は050実装の監査を受ける。051以降の実装へ自動で進まず、記事は053の実装/検証/監査まで揃った後に作成する。
+
+## 段階L・順次実装と050詳細仕様案（2026-12-02）
+
+ユーザーは050→051→052→053の順次実装、各段階の監査、記事作成は全実装が揃った後と指定した。
+読者の確認はローカル作業ディレクトリ内で完結し、一時ファイルを保存して手動解析する手順は使わない。
+050の未決詳細をD1〜D9の案へ具体化した。disk.imgへのwrite→VM再起動→readで512 byte全体照合を画面確認する案。
+入力127 byte、通知全文、配置/leaf規約、host部品型/I/O境界、検証内容も仕様案へ追記した。
+共通13項目とD1〜D9の技術上の選択・仮Day番号は判断前の案として保持。新たな未決詳細を確定して実装へ進めていない。
+次は050詳細案の監査/判断を受け、確定後に050の部品確認から始める。051以降は前段の実装監査合格後に進む。
+記事の構成案/本文は053の実装・検証・監査まで揃った後。過去の各段階ごとの記事作成という記録より本指定を優先する。
+開始基準wp/codex-050-detail-start.json、編集wp/codex-050-detail-spec.py、
+文書検証wp/codex-050-detail-verification.log、差分wp/codex-050-detail.diff、報告wp/codex-completion-report.md。
+
+## 段階L・仕様案をDay番号付きカードへ分割（2026-12-02）
+
+ユーザーの指摘で、Day 49に続く050-block-storage.md、051-disk-directory.md、
+052-fixed-slot-filesystem.md、053-disk-multiline-editor.mdへ既存L案を分割した。
+正本はmanual/specs/の番号付きカード。全体設計・13項目の推奨案は050、段階固有の規約は各カードに置く。
+番号・仕様の未決状態は保持し、実装を開始していない。現在の参照先はROADMAPとmanual索引から辿れる。
+旧manual/specs/L-virtual-disk-filesystem.mdはwp/codex-l-numbered-original.mdへ移動して保存した。
+以下の過去記録に残る旧ファイル名は当時の所在である。
+開始基準wp/codex-l-numbered-start.json、移行スクリプトwp/codex-l-numbered-specs.py、
+差分wp/codex-l-numbered.diff、検証wp/codex-l-numbered-verification.log、報告wp/codex-completion-report.md。
+
+## 段階L・工程と記事の境界を仕様案へ追記（2026-12-02）
+
+ユーザーの依頼でmanual/specs/L-virtual-disk-filesystem.mdの「各段階と記事の境界」を追加した。
+L1/第30回はブロック復元、L2/第31回は形式と一覧、L3/第32回で最小FS、L4/第33回でeditorによる行列復元と明記。
+既存の表と成功条件を具体化した追記で、13項目と番号は未確定のまま。実装や記事本文の作成へは進んでいない。
+開始基準wp/codex-l-spec-scope-start.json、差分wp/codex-l-spec-scope.diff、検証wp/codex-l-spec-scope-verification.log、報告wp/codex-completion-report.md。
+
+## 段階L・仮想ディスクと自作FSの仕様案／記事配分案（2026-12-02）
+
+ユーザーの依頼でmanual/specs/L-virtual-disk-filesystem.mdを作成した。
+L1ブロック転送、L2形式/一覧、L3ファイル操作、L4新editor接続の4段階を推奨。
+512 byte×16 block、8ファイル×最大512 byteの固定配置、14/15のblock read/write、
+明示format、VM側での名前/長さ管理、I/O失敗時保証と限界を記載した。
+13項目・Day 50〜53・第30〜33回は推奨案で未確定。段階別カードで部品ABI/通知/配置の詳細を確定してから実装する。
+次は本案への判断と監査結果を受けること。案を確定して実装・記事本文へ進めていない。
+記事の配分と各回の到達点はarticles/ROADMAP.mdのL記事配分節、実装の現在地はROADMAP.mdを参照する。
+開始基準wp/codex-l-spec-start.json、保存前後比較wp/codex-l-spec-changes.json、
+検証スクリプトwp/codex-l-spec-verify.py、生ログwp/codex-l-spec-verification.log、報告wp/codex-completion-report.md。
+文書のみでビルド・コードテスト・bin/媒体生成は行っていない。旧記事本文・構成案・既存コード/テスト/binは保持。
+
+## 第29回・操作例を専用ファイル名へ変更（2026-12-02）
+
+本文と構成案の操作例をリポジトリ直下での実行へ変更した。
+保存はday49-demo.txt、不正形式はday49-bad.txt、欠落確認はday49-missing.txtを明示する。
+作業場所を移動せず、editor/monitor終了後に元のシェルへ戻る手順とし、以前のmemo.txt/lines.txtを操作しない。
+直接起動・monitor再起動・不正/欠落loadの3例を実行し、stdout全文・保存byte列を確認した。memo.txtは内容を保持し、lines.txtは実行前後とも存在しないことを確認した。
+検証で新規作成したday49-demo.txt/day49-bad.txtだけを後片付けし、製品コード・bin・テストは保持。
+開始基準wp/codex-article29-dedicated-start.json、実行wp/codex-article29-dedicated-demo.log、
+照合wp/codex-article29-dedicated-evidence.json、文書確認wp/codex-article29-dedicated-verification.log、報告wp/codex-completion-report.md。
+原稿所在・本文作成済みの状態はarticles/ROADMAP.mdを参照。初稿や改稿の既存証拠は当時の記録として保持する。
+
+## 第29回・複数行の保存・復元のブログ本文作成（2026-12-02）
+
+ユーザー報告で構成案の監査は合格・指摘なし。その構成案に沿ってarticles/unix-cafe-handmade-vm-29.txtを作成した。
+WordPressのコードエディタ用ブロック形式で、10節・実ソース5抜粋・操作3例を収録。
+一時ディレクトリへの直接起動、monitor経由の起動し直し、不正/欠落loadを実行し、stdout全文・保存byte列・失敗後保持を確認した。
+前回の第28回本文は文体・ブロック形式の参照のみで保持。構成案末尾の公開設定/画像プロンプトも保持した。
+2026-12-02時点でWordPress実画面確認・画像生成・公開・コミット・pushは未実施。
+記事進行はarticles/ROADMAP.md、実装の現在地はROADMAP.mdを参照する。Lの仕様作成には進んでいない。
+開始基準wp/codex-article29-start.json、照合wp/codex-article29-evidence.json、
+操作生ログwp/codex-article29-demo.log、文書照合wp/codex-article29-verification.log、差分wp/codex-article29.diff、報告wp/codex-completion-report.md。
+makeでVM/binを確認（up to date）。製品コード・テスト・生成物は保持し、回帰セット・自己テスト・bin再生成は行っていない。
+以下は各作業時点の記録として保持する。
+
+## 第29回・複数行の保存・復元の構成案作成（2026-12-02）
+
+articles/2026-12-02-vm-multiline-storage-049-outline.mdを作成した。
+第28回のメモリ内編集に続き、K2/Day 49のLF形式・名前付きbyte転送・全検査後の本文反映を10節で扱う。
+前回同様に公開設定とアイキャッチ用プロンプトを末尾へ保存した。
+2026-12-02時点で第29回本文・画像生成・公開・コミットは未実施。記事作業の続きは構成案に沿った本文作成。
+実装の次の候補Lとは区別し、記事進行はarticles/ROADMAP.md、実装の現在地はROADMAP.mdを参照する。
+開始基準wp/codex-article29-outline-start.json、照合wp/codex-article29-outline-evidence.json、
+生ログwp/codex-article29-outline-verification.log、差分wp/codex-article29-outline.diff、報告wp/codex-completion-report.md。
+文書のみのため、コードテスト・ビルド・bin再生成は行っていない。以下は各作業時点の記録として保持する。
+
+## 第28回・複数行編集のブログ本文作成（2026-12-02）
+
+articles/unix-cafe-handmade-vm-28.txtにWordPressコードエディタ用の本文を保存した。
+構成案の10節に沿って、操作例、行数と固定長スロット、検査後のコピー、挿入・削除の方向を説明。
+前回と同じloos-hcb/code-blockを使い、タイトルは貼り付け時に非ブロック文字列を残さないh1ブロックにした。
+コード6抜粋・画面例2つを静的照合。構成案末尾の公開設定・アイキャッチ用プロンプトは保持した。
+本文は作成済みで、WordPress実画面の表示確認・画像生成・公開・コミット・pushは未実施。
+記事進行と原稿はarticles/ROADMAP.md、実装の現在地はROADMAP.mdを参照する。
+開始基準wp/codex-article28-start.json、照合wp/codex-article28-evidence.json、
+生ログwp/codex-article28-verification.log、報告wp/codex-completion-report.md。
+コードテスト・ビルド・bin再生成は文書のみのため行っていない。以下は各作業時点の記録として保持する。
+
+## 第28回・複数行編集の構成案作成（2026-12-02）
+
+articles/2026-12-02-vm-multiline-editor-048-outline.mdを作成した。前回の第27回構成案を参照し、Day 48のメモリ内編集を第28回の主題にする。
+行数と固定長スロット、挿入/削除のコピー方向、不正入力時の本文保持を中心に、10節の構成と末尾の公開設定/アイキャッチ用プロンプトを保存。
+K2/Day 49の保存・復元は後続回へ分け、本文・画像生成・公開・コミットは行っていない。
+次の記事作業は構成案に沿った本文作成。実装の現在地はROADMAP、記事進行はarticles/ROADMAP.mdを参照する。
+開始基準wp/codex-article28-outline-start.json、照合wp/codex-article28-outline-evidence.json、
+生ログwp/codex-article28-outline-verification.log、報告wp/codex-completion-report.md。
+文書のみでコードテスト・ビルド・bin再生成は行っていない。
+
 ## 読者向け文書と内部の作業記録の書き分け修正（2026-12-02）
 
 ユーザーの指摘で、2026-12-01の743f9e3がDay 41〜47から承認経緯・作業指示を除いた整理だったことを確認した。

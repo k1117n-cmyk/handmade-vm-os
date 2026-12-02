@@ -29,16 +29,17 @@ ASM_PROGRAMS := \
 	programs/argument-shell.asm \
 	programs/argument-editor.asm \
 	programs/multiline-editor.asm \
-	programs/stored-multiline-editor.asm
+	programs/stored-multiline-editor.asm \
+	programs/block-demo.asm
 
 BIN_PROGRAMS := $(ASM_PROGRAMS:.asm=.bin)
 DATA_PROGRAMS := programs/echo-command.bin programs/word-command-loop.bin programs/word-command-compare.bin programs/boot-message.bin programs/line-buffer.bin programs/word-command.bin programs/word-command-subroutine.bin
 
 .PHONY: run-echo-command test-echo-command run-word-command-loop test-word-command-loop run-word-command-compare test-word-command-compare all programs run-boot-message run-line-buffer run-word-command run-word-command-subroutine run-command-loop test test-monitor test-boot-message test-line-buffer test-word-command test-word-command-quit test-word-command-unknown test-word-command-subroutine clean
 
-all: $(VM) programs
+all: $(VM) programs tools/create-disk-image
 
-$(VM): notes/vm.c notes/line-storage.h notes/program-launch.h notes/named-line-storage.h notes/named-byte-storage.h
+$(VM): notes/vm.c notes/line-storage.h notes/program-launch.h notes/named-line-storage.h notes/named-byte-storage.h notes/block-storage.h
 	$(CC) $(CFLAGS) $< -o $@
 
 $(SMALL_ASM): tools/small-asm.c
@@ -309,3 +310,25 @@ test-multiline-storage-codecs: $(SMALL_ASM)
 test-multiline-storage: $(VM) programs/stored-multiline-editor.bin $(SMALL_ASM)
 	$(CC) $(CFLAGS) notes/049-multiline-codec-test.c -o /tmp/049-codec-parts
 	python3 tools/test-multiline-storage.py ./$(VM) programs/stored-multiline-editor.bin ./$(SMALL_ASM) /tmp/049-codec-parts
+
+# Day 50: block component, VM integration, guest leaves and full I/O.
+tools/create-disk-image: tools/create-disk-image.c
+	$(CC) $(CFLAGS) $< -o $@
+
+.PHONY: test-block-storage-parts test-block-demo-parts test-block-demo run-block-demo
+test-block-storage-parts:
+	$(CC) $(CFLAGS) notes/050-block-storage-test.c -o /tmp/050-block-host
+	/tmp/050-block-host
+	$(CC) $(CFLAGS) -DBLOCK_VM_TEST notes/050-block-storage-test.c -o /tmp/050-block-vm
+	/tmp/050-block-vm
+
+test-block-demo-parts: $(SMALL_ASM)
+	$(CC) $(CFLAGS) notes/050-block-demo-test.c -o /tmp/050-block-demo-test
+	python3 tools/test-block-parts.py ./$(SMALL_ASM) /tmp/050-block-demo-test
+
+test-block-demo: $(VM) programs/block-demo.bin tools/create-disk-image $(SMALL_ASM)
+	$(CC) $(CFLAGS) notes/050-block-demo-test.c -o /tmp/050-block-demo-test
+	python3 tools/test-block-demo.py ./$(VM) programs/block-demo.bin ./tools/create-disk-image ./$(SMALL_ASM) /tmp/050-block-demo-test
+
+run-block-demo: $(VM) programs/block-demo.bin
+	./$(VM) programs/block-demo.bin

@@ -6,6 +6,7 @@
 #include "line-storage.h"
 #include "named-line-storage.h"
 #include "named-byte-storage.h"
+#include "block-storage.h"
 #include "program-launch.h"
 
 #define MEMORY_SIZE (1024 * 1024)
@@ -281,6 +282,10 @@ static void execute(VM *vm, DecodedInst inst) {
                                               vm->regs[1], vm->regs[2], &actual);
             if (result == 0) vm->regs[2] = actual;
             vm->regs[0] = result;
+        } else if (inst.imm == 14) {
+            vm->regs[0] = read_block(vm->memory, MEMORY_SIZE, vm->regs[0], vm->regs[1]);
+        } else if (inst.imm == 15) {
+            vm->regs[0] = write_block(vm->memory, MEMORY_SIZE, vm->regs[0], vm->regs[1]);
         } else if (inst.imm == 11) {
             vm->regs[0] = launch_argument_editor(vm);
         } else if (inst.imm == 6 || inst.imm == 8) {
