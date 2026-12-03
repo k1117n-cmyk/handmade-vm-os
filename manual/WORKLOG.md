@@ -4,6 +4,30 @@
 
 次回再開に必要な短い情報は [HANDOFF.md](HANDOFF.md) に置きます。
 
+## Day 51・実装監査合格と終了点（2026-12-03）
+
+ユーザーから実装と報告訂正の監査合格・指摘なしと報告された。
+ユーザーの指定に従い、監査済み14ファイルと本終了記録をコミットして終了する。
+次回はDay 52の詳細仕様の検討から。052/053の実装は未着手で、記事は053の実装/検証/監査後に作成する。
+既存day49-demo.txt、disk.img、articles/、wp/の記録はコミット対象に含めない。
+開始基準はwp/codex-051-implementation-close-start.json、終了ログはwp/codex-051-implementation-close.log、
+コミット結果と終了時状態はwp/codex-completion-report.mdを参照する。
+
+## Day 51・VM部品とfs-inspectの実装・検証（2026-12-03）
+
+確定済み051規約に沿い、VM部品→統合I/O→既存回帰の順で確認した。
+部品2,223・I/O77ケース通過。初回I/O75件へ媒体修復/破損後の再読込2件を追加し、77件で再実行した。
+最初の組立はheaderの制御byteを.stringへ書けず失敗。ISA/assemblerは変更せず、header検査と構築をMOVI/LDB/STBへ直して成功した。
+fs-inspect.binは1,667命令6,668 byte＋17文字列401 byte＝7,069 byte、末尾0x1B9D。
+最大CALLI3段・最小SP0xFFFF4、quit時0x100000、EOF時0xFFFFC。再アセンブル一致・別ビルド・通常Makefile入口を確認。
+050までの回帰セット、自己テスト、既存cmp、047/049-smoke通過。既存ISA/syscall/サンプル/テストの変更なし。
+初期化は隔離した使い捨て媒体のみ。既存disk.imgはhelp/ls/quitの読取確認で保持した。
+次は051実装結果の監査。052/053の仕様具体化・実装、記事作成、公開、コミットへは進めていない。
+記事本文は第29回まで、L記事は053の実装/検証/監査後という方針を保持する。
+開始基準wp/codex-051-start.json、コマンド台帳wp/codex-051-commands.json、生ログwp/codex-051-*.log、
+実測wp/codex-051-measurements.json、差分wp/codex-051-implementation.diff、報告wp/codex-completion-report.md。
+現在地はROADMAP、操作はprograms/README、検証構成はmanual/test-code-explanations/051-disk-directory.mdを参照する。
+
 ## Day 51・詳細仕様の監査合格と終了点（2026-12-02）
 
 ユーザーから詳細仕様・参照修正・具体ABI採用記録の監査合格、指摘なしと報告された。

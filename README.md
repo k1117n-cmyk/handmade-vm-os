@@ -95,6 +95,7 @@ VMの起動・monitor・自己テストは[programs/READMEの共通手順](progr
 | <a id="day-48-メモリ上の複数行編集"></a>48 | [メモリ上の複数行編集](programs/README.md#day-48-メモリ上の複数行編集) |
 | <a id="day-49-複数行の保存と復元"></a>49 | [複数行の保存と復元](programs/README.md#day-49-複数行の保存と復元) |
 | <a id="day-50-仮想ディスクのブロック入出力"></a>50 | [仮想ディスクのブロック入出力](programs/README.md#day-50-仮想ディスクのブロック入出力) |
+| <a id="day-51-媒体の初期化と一覧"></a>51 | [媒体の初期化と一覧](programs/README.md#day-51-媒体の初期化と一覧) |
 
 ## 個別の練習コード
 

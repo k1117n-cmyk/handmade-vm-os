@@ -30,7 +30,8 @@ ASM_PROGRAMS := \
 	programs/argument-editor.asm \
 	programs/multiline-editor.asm \
 	programs/stored-multiline-editor.asm \
-	programs/block-demo.asm
+	programs/block-demo.asm \
+	programs/fs-inspect.asm
 
 BIN_PROGRAMS := $(ASM_PROGRAMS:.asm=.bin)
 DATA_PROGRAMS := programs/echo-command.bin programs/word-command-loop.bin programs/word-command-compare.bin programs/boot-message.bin programs/line-buffer.bin programs/word-command.bin programs/word-command-subroutine.bin
@@ -332,3 +333,16 @@ test-block-demo: $(VM) programs/block-demo.bin tools/create-disk-image $(SMALL_A
 
 run-block-demo: $(VM) programs/block-demo.bin
 	./$(VM) programs/block-demo.bin
+
+# Day 51: extracted VM components precede console integration.
+.PHONY: test-disk-directory-parts test-fs-inspect run-fs-inspect
+test-disk-directory-parts: $(SMALL_ASM)
+	$(CC) $(CFLAGS) notes/051-disk-directory-test.c -o /tmp/051-fs-test
+	python3 tools/test-disk-directory-parts.py ./$(SMALL_ASM) /tmp/051-fs-test
+
+test-fs-inspect: $(VM) programs/fs-inspect.bin $(SMALL_ASM)
+	$(CC) $(CFLAGS) notes/051-disk-directory-test.c -o /tmp/051-fs-test
+	python3 tools/test-fs-inspect.py ./$(VM) programs/fs-inspect.bin /tmp/051-fs-test ./$(SMALL_ASM)
+
+run-fs-inspect: $(VM) programs/fs-inspect.bin
+	./$(VM) programs/fs-inspect.bin

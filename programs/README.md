@@ -883,3 +883,63 @@ make test-block-storage-parts test-block-demo-parts test-block-demo
 host102/VM100/作成部品6・guest部品38・I/O/作成CLI73ケース。binは150命令・14文字列・900 byteです。
 自動テストの隔離用一時媒体はテスト側で管理し、読者の手動確認には使いません。
 [仕様](../manual/specs/050-block-storage.md)と[解説](../manual/test-code-explanations/050-block-storage.md)を参照してください。
+
+## Day 51 媒体の初期化と一覧
+
+fs-inspectは、VM上でdisk.imgのheaderとdirectoryを検査し、名前と実長を一覧表示します。
+名前付きデータの保存・読み込み・削除は後続段階で扱います。hostは512 byteの転送だけを行います。
+
+リポジトリ直下でビルドします。disk.imgがない場合だけ、新規作成します。
+
+```sh
+make
+./tools/create-disk-image disk.img
+./handmade-vm programs/fs-inspect.bin
+```
+
+既にdisk.imgがある場合、作成コマンドは省略してください。作成ツールも既存ファイルを拒否します。
+mkfs YESは媒体全体を消去します。必要なデータのある媒体では実行せず、初期化してよい媒体でだけ次を確認します。
+起動時には読み書きせず、プロンプトだけを表示します。以下は端末で入力した文字も含む表示例です。
+
+```text
+FS> mkfs YES
+Formatted.
+FS> ls
+Empty.
+FS> quit
+Goodbye from fs inspect
+CPU halted.
+```
+
+同じ作業ディレクトリで、もう一度 `./handmade-vm programs/fs-inspect.bin` を起動します。
+
+```text
+FS> ls
+Empty.
+FS> quit
+Goodbye from fs inspect
+CPU halted.
+```
+
+help / mkfs YES / ls / quitは完全一致で、前後の空白や余分な引数を付けません。
+helpは4行の操作一覧を表示します。lsは毎回headerと全directoryを検査し、全検査成功後だけ項目番号順に
+`memo.txt 0 bytes` のような名前・十進実長を表示します。空ならEmpty.です。データblockは走査しません。
+作成直後の全0媒体や形式不正はInvalid filesystem.、欠落・サイズ不正・読込失敗はRead failed.です。
+どちらも自動初期化せず、次のコマンドを受け付けます。
+
+mkfs YESはheader無効化→block 1〜15消去→正規headerの17回の書込です。
+途中で失敗するとFormat failed.を表示して中止します。失敗後の媒体内容は保証せず、自動再試行はしません。
+入力は127 byteまでで、CRを無視しLFで確定。超過/NULはLFまで消費しInput rejected.、未知/空行はUnknown command.です。
+途中EOFはinput EOFで停止し、未確定行を実行しません。quit/EOFに伴う保存はありません。
+
+monitorでは `./handmade-vm` から `programs/fs-inspect.bin` を指定します。直接起動は `make run-fs-inspect` でも行えます。
+再生成とテストは次のとおりです。
+
+```sh
+./tools/small-asm programs/fs-inspect.asm programs/fs-inspect.bin
+make test-disk-directory-parts test-fs-inspect
+```
+
+VM部品2,223・統合I/O77ケース。1,667命令・17文字列・7,069 byteです。
+有効な複数項目fixture、不正媒体、故障、直接/monitorの再起動は自動テストが隔離媒体で照合します。
+[仕様](../manual/specs/051-disk-directory.md)と[テスト解説](../manual/test-code-explanations/051-disk-directory.md)を参照してください。
