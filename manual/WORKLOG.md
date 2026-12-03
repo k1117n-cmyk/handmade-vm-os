@@ -4,6 +4,87 @@
 
 次回再開に必要な短い情報は [HANDOFF.md](HANDOFF.md) に置きます。
 
+## Day 52・詳細仕様の監査合格と終了点（2026-12-03）
+
+ユーザーから仕様確定分の監査合格・指摘なしの報告と、コミットして終了する指示を受けた。
+監査済み5文書と本終了記録をコミットする。052の実装/テスト/binは未着手。
+次回は確定規約に沿うVM部品実装・個別検証から。記事は053の実装/検証/監査後の方針を保持する。
+既存day49-demo.txt、disk.img、articles/、wp/の記録はコミット対象に含めない。
+開始wp/codex-052-close-start.json、実行ログwp/codex-052-close.log、結果はwp/codex-completion-report.mdを参照する。
+
+## Day 52・D8の採用と詳細規約の確定（2026-12-03）
+
+ユーザーがD8の説明に「OKです」と回答し、D1〜D8が揃った。052を詳細規約へ整理し、索引と現在地を更新した。
+部品→統合→再起動/生成物/回帰の検証を規約化。仕様上の未決事項なし。件数/サイズ/実経路/SPは実装後の測定事項。
+次は確定規約に沿うVM部品実装・個別検証。052実装/テスト/bin作成は未着手。053や記事作成へは進めていない。
+本作業は文書反映のみで実装を開始せず、記事は053の実装/検証/監査後という方針を保持する。
+開始wp/codex-052-finalize-start.json、保存前wp/codex-052-finalize-before/、編集/確認wp/codex-052-finalize.py、
+確認ログwp/codex-052-finalize.log、差分wp/codex-052-finalize.diff、報告wp/codex-completion-report.md。
+
+## Day 52・D7の採用を反映（2026-12-03）
+
+ユーザーがD7の説明に「OKです」と回答した。最大CALLI3段・12 byte、追加PUSH/POPなし、通常quit/入力EOF時SPの規約を反映した。
+D1〜D7は確定、D8は未確定。次はD8の説明と判断。実装・テスト・生成物作成は未着手。
+開始wp/codex-052-d7-start.json、保存前wp/codex-052-d7-before/、編集/確認wp/codex-052-d7.py、
+確認ログwp/codex-052-d7.log、差分wp/codex-052-d7.diff、報告wp/codex-completion-report.md。
+
+## Day 52・D6の採用を反映（2026-12-03）
+
+ユーザーがD6の説明に「OKです」と回答した。FS作業0x4000〜0x47FFと呼出側の転送/名前/入力/状態の分離を規約へ反映した。
+console状態は0x5400〜0x541F。既存の監査修正後の配置を保持し、共通規約に例外を設けない。
+D1〜D6は確定、D7・D8は未確定。次はD7の説明と判断。実装・テスト・生成物作成は未着手。
+開始wp/codex-052-d6-start.json、保存前wp/codex-052-d6-before/、編集/確認wp/codex-052-d6.py、
+確認ログwp/codex-052-d6.log、差分wp/codex-052-d6.diff、報告wp/codex-completion-report.md。
+
+## Day 52・D5の採用を反映（2026-12-03）
+
+ユーザーがD5の説明に「OKです」と回答した。本文最大63 byte＋末尾LF、本文中NUL/CR/LFなし、全体検査後にだけ表示する規約を反映した。
+読込失敗のLoad failed.と表示形式不正のInvalid text.を区別し、表示拒否でも媒体を変更しない。
+D1〜D5は確定、D6〜D8は未確定。次はD6の説明と判断。実装・テスト・生成物作成は未着手。
+開始wp/codex-052-d5-start.json、保存前wp/codex-052-d5-before/、編集/確認wp/codex-052-d5.py、
+確認ログwp/codex-052-d5.log、差分wp/codex-052-d5.diff、報告wp/codex-completion-report.md。
+
+## Day 52・D4の採用を反映（2026-12-03）
+
+ユーザーがD4の説明に「OKです」と回答した。公開put/get/removeは成功0・失敗1、FS部品は無出力、consoleは操作別の成否通知とする。
+lsの読込失敗/形式不正の区別は051どおり保持する。D1〜D4は確定、D5〜D8は未確定。次はD5の説明と判断。
+実装・テスト・生成物作成は未着手。
+開始wp/codex-052-d4-start.json、保存前wp/codex-052-d4-before/、編集/確認wp/codex-052-d4.py、
+確認ログwp/codex-052-d4.log、差分wp/codex-052-d4.diff、報告wp/codex-completion-report.md。
+
+## Day 52・D3の採用を反映（2026-12-03）
+
+ユーザーがD3の説明に「OKです」と回答した。引数検査→毎回mount/全検査→検索→操作の部品構成・処理順を規約へ反映した。
+D1〜D3は確定、D4〜D8は未確定。次はD4の説明と判断。実装・テスト・生成物作成は未着手。
+開始wp/codex-052-d3-start.json、保存前wp/codex-052-d3-before/、編集/確認wp/codex-052-d3.py、
+確認ログwp/codex-052-d3.log、差分wp/codex-052-d3.diff、報告wp/codex-completion-report.md。
+
+## Day 52・D2の採用を反映（2026-12-03）
+
+ユーザーがD2の説明に「OKです」と回答した。半角空白での厳密な分割、空本文put、本文空白の保持、入力上限を規約へ反映した。
+D1・D2は確定、D3〜D8は未確定。次はD3の説明と判断。実装・テスト・生成物作成は未着手。
+開始wp/codex-052-d2-start.json、保存前wp/codex-052-d2-before/、編集/確認wp/codex-052-d2.py、
+確認ログwp/codex-052-d2.log、差分wp/codex-052-d2.diff、報告wp/codex-completion-report.md。
+
+## Day 52・D1の採用を反映（2026-12-03）
+
+詳細仕様案の監査は合格・指摘なし。ユーザーがD1の説明に「OKです」と回答した。
+新fs-consoleを追加し、051の既存部品を同一ABIで複製するD1を仕様へ反映した。旧fs-inspectは保持する。
+D2〜D8は未確定。次はD2の説明と判断。実装・テスト・生成物作成は未着手。
+開始wp/codex-052-d1-start.json、保存前wp/codex-052-d1-before/、編集/確認wp/codex-052-d1.py、
+確認ログwp/codex-052-d1.log、差分wp/codex-052-d1.diff、報告wp/codex-completion-report.md。
+
+## Day 52・詳細仕様案の具体化（2026-12-03）
+
+051の実装監査合格後の再開点に従い、manual/specs/052-fixed-slot-filesystem.mdへD1〜D8の推奨案を追記した。
+引数分割・空本文・通知、mountの1/2から公開0/1への対応、作業領域、最大CALLI3段、検証条件を具体化した。
+既定の媒体形式・公開ABI・共通13項目を保持。D1〜D8は未確定で、次は本案の監査とユーザー判断を受ける。
+052/053の実装・テスト・bin作成は未着手。文書のみのためビルド・回帰は実行していない。
+記事は第29回本文まで、L記事は053の実装/検証/監査後の方針を保持し、原稿は編集していない。
+開始基準wp/codex-052-detail-start.json、保存前コピーwp/codex-052-detail-before/、
+案の追記元wp/codex-052-detail-proposal.md、保存後照合wp/codex-052-detail-verification.log、
+差分wp/codex-052-detail.diff、完了報告wp/codex-completion-report.md。
+
 ## Day 51・実装監査合格と終了点（2026-12-03）
 
 ユーザーから実装と報告訂正の監査合格・指摘なしと報告された。
