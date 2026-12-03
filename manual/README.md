@@ -196,3 +196,5 @@ argument-shellは254命令・14文字列・1303 byte、argument-editorは310命�
 [Day 50のテスト解説](test-code-explanations/050-block-storage.md)では、ブロック転送の境界・故障、guestの全byte照合とスタック、再起動復元の検査を説明します。
 
 [Day 51のテスト解説](test-code-explanations/051-disk-directory.md)では、VMによる媒体全体の検査、17回の初期化書込と故障、一覧の全検査後出力を説明します。
+
+[Day 52のテスト解説](test-code-explanations/052-fixed-slot-filesystem.md)では、名前検索・保存・取得・削除、R2保持、故障時の転送先保持と再起動を説明します。

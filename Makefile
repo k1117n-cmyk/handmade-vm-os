@@ -31,7 +31,8 @@ ASM_PROGRAMS := \
 	programs/multiline-editor.asm \
 	programs/stored-multiline-editor.asm \
 	programs/block-demo.asm \
-	programs/fs-inspect.asm
+	programs/fs-inspect.asm \
+	programs/fs-console.asm
 
 BIN_PROGRAMS := $(ASM_PROGRAMS:.asm=.bin)
 DATA_PROGRAMS := programs/echo-command.bin programs/word-command-loop.bin programs/word-command-compare.bin programs/boot-message.bin programs/line-buffer.bin programs/word-command.bin programs/word-command-subroutine.bin
@@ -346,3 +347,21 @@ test-fs-inspect: $(VM) programs/fs-inspect.bin $(SMALL_ASM)
 
 run-fs-inspect: $(VM) programs/fs-inspect.bin
 	./$(VM) programs/fs-inspect.bin
+
+# Day 52: named guest FS operations and the one-line console.
+.PHONY: test-fixed-slot-filesystem-parts test-fs-console run-fs-console
+test-fixed-slot-filesystem-parts: $(SMALL_ASM)
+	$(CC) $(CFLAGS) notes/052-fixed-slot-filesystem-test.c -o /tmp/052-fs-test
+	python3 tools/test-fixed-slot-filesystem-parts.py ./$(SMALL_ASM) /tmp/052-fs-test
+
+test-fs-console: $(VM) programs/fs-console.bin $(SMALL_ASM)
+	$(CC) $(CFLAGS) notes/052-fixed-slot-filesystem-test.c -o /tmp/052-fs-test
+	python3 tools/test-fs-console.py ./$(VM) programs/fs-console.bin /tmp/052-fs-test ./$(SMALL_ASM)
+
+run-fs-console: $(VM) programs/fs-console.bin
+	./$(VM) programs/fs-console.bin
+
+.PHONY: test-fs-console-inherited
+test-fs-console-inherited: $(SMALL_ASM)
+	$(CC) $(CFLAGS) notes/052-fixed-slot-filesystem-test.c -o /tmp/052-fs-test
+	python3 tools/test-fs-console-inherited.py ./$(SMALL_ASM) /tmp/052-fs-test

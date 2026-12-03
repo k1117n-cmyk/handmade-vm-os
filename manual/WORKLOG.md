@@ -4,6 +4,54 @@
 
 次回再開に必要な短い情報は [HANDOFF.md](HANDOFF.md) に置きます。
 
+## Day 52・監査合格と終了点（2026-12-03）
+
+ユーザーから最終監査合格・指摘なしと報告され、コミットして終了する指示を受けた。
+監査済みの変更19ファイル（本終了記録を含む）をコミットする。
+052はA′、ラベル上限1024、asm正本の構成で実装/検証/監査まで完了。053は未着手。
+次回は053の詳細仕様の検討から。記事は053の実装/検証/監査後の方針を保持する。
+既存day49-demo.txt、disk.img、articles/、wp/の記録はコミット対象に含めない。
+開始wp/codex-052-close-final-start.json、終了ログwp/codex-052-close-final.log、結果wp/codex-completion-report.md。
+
+## Day 52・A′とラベル上限拡張への修正（2026-12-03）
+
+ユーザーが「A」はA′の意図だったと訂正し、ラベル上限を増やす方向を指定した。
+038/052仕様を先に更新し、上限を256→1024、検索を単一入口R0一致/R3最小空き・R2保持へ変更。
+fs-console.asmを名前付き分岐の正本へ戻し、未コミットのtools/write-fs-console-source.pyを撤去した。
+assemblerの257定義ケースは受理へ変更し、1024定義の前後参照と1025定義の拒否を検査。計46件通過。
+新部品3,780・複製部品2,223・統合128ケース、既存回帰・独立ビルド・自己テストを確認。
+binは3,054命令・25文字列・12,803 byte、末尾の次0x3203。最大CALLI3段・最小SP0xFFFF4を保持。
+現在のasm/bin、旧生成元、文書と報告を保存前コピーへ残した。旧051とdisk.imgは開始SHA256一致。
+G1は上限拡張方式への変更で対応し、G5のアンカー修正は保持。次は本修正の監査。053/記事/公開/コミットは未実施。
+開始wp/codex-052-labels-start.json、保存前wp/codex-052-labels-before/、実装前仕様wp/codex-052-labels-spec-first/、
+コマンド台帳wp/codex-052-labels-execution.json、生ログwp/codex-052-labels-*.log、測定wp/codex-052-labels-measurements.json、
+報告wp/codex-completion-report.md。過去記録の案A/数値生成方式は各作業時点の記録として保持する。
+
+## Day 52・監査指摘G1/G5への対応（2026-12-03）
+
+監査判定は不合格。G1は256ラベル制限への対処をユーザー判断前に決めたこと、G5はREADMEアンカーの不揃い。
+G5はトップREADMEのDay52行とprograms/READMEの見出しリンクを既存形式へ揃え、仕様/解説の参照も更新した。
+G1の現行生成方式の追認可否と、案A/案A′の意図確認はユーザーへ提示中。回答前に製作方法を規約化しない。
+現行方式を無条件に付随作業として扱った完了報告を訂正し、全体は未完了として記録する。
+コード・bin・生成元・旧媒体はこの対応では変更しない。文書のみのためテスト再実行なし。
+開始wp/codex-052-audit-g1-g5-start.json、保存前wp/codex-052-audit-g1-g5-before/、
+編集/確認wp/codex-052-audit-g1-g5.py、ログwp/codex-052-audit-g1-g5.log、結果wp/codex-completion-report.md。
+
+## Day 52・名前付きFS実装と検証（2026-12-03）
+
+ユーザーの「Aで進めてください」を、通常入口とR2保持内部入口の案Aとして反映した。案A′は採用していない。
+052 D1/D3/D6/D8を実装前に更新し、公開put/get/removeと新fs-consoleを実装した。
+部品3,751→3,776→最終3,780ケース、複製051部品2,223ケース、統合128ケース通過。
+最初の部品組立で256ラベル上限に当たり、assemblerを変更せず生成元で新内部分岐を数値に解決した。
+生成物は3,068命令・25文字列・12,859 byte、末尾の次0x323B。最大CALLI3段・最小SP0xFFFF4。
+R2保持は任意32bit値と各命令後を検査。旧051との差はdirectory R2→R0/mount R2→R3の置換のみ。
+既存回帰、自己テスト、既存cmp、047/049-smoke、独立ビルド・再アセンブル一致を確認した。
+旧fs-inspect.asm/.binと既存disk.imgは開始SHA256一致。媒体初期化は隔離した使い捨て媒体のみ。
+次は本実装の監査。053・記事作成・公開・コミットは実施していない。記事は053実装/検証/監査後の方針を保持する。
+開始基準wp/codex-052-start.json、実装前仕様wp/codex-052-spec-before-implementation.mdと同.diff、
+コマンド/終了コードwp/codex-052-execution.json、生ログwp/codex-052-*.log、実測wp/codex-052-measurements.json、
+完了報告wp/codex-completion-report.md。仕様と実行手順はROADMAP/programs/READMEから参照する。
+
 ## Day 52・詳細仕様の監査合格と終了点（2026-12-03）
 
 ユーザーから仕様確定分の監査合格・指摘なしの報告と、コミットして終了する指示を受けた。

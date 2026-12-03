@@ -67,7 +67,7 @@ D1は新fs-consoleへの既存部品の同一ABIでの複製、D2は下記の入
 
 | # | 項目 | 規約 | 比較・理由 |
 |---|---|---|---|
-| D1 | 入口・流用（規約） | 新programs/fs-console.asm/.bin。helpを加え、051のmount/format/list・validator・入力・比較・十進表示を同一ABIで複製 | 旧fs-inspectを差し替えず段階の境界を残す。共通ライブラリ化やassembler拡張は行わない |
+| D1 | 入口・流用（規約） | 新programs/fs-console.asm/.bin。asmを手で編集する正本とし、分岐はラベルで記述してsmall-asmでbinへ変換する。helpを加え、051のmount/format/list・validator・入力・比較・十進表示を同一ABIで複製。052のmountとvalidatorは追加でR2を保持 | 旧fs-inspectを差し替えず段階の境界を残す。共通ライブラリ化は行わない。assemblerはラベル定義数の上限だけを1024へ拡張し、ISA・構文は保持する |
 | D2 | 入力・分割（規約） | 下記の半角空白による厳密な分割。空本文putを許し、本文の空白を保持 | 全引数trimは保存本文を変える。引用符・escape・複数行入力は導入しない |
 | D3 | 部品と処理順（規約） | 引数検査→毎回mount→検索→操作。下表のleaf helperと固定scratchを使う | 不正引数で媒体を開かず、毎回の全directory検査で古いcacheや先頭だけの検索を避ける |
 | D4 | 失敗値・通知（規約） | put/get/removeはmountの1/2をともに公開失敗1へ変換、無出力。consoleは操作別の失敗通知。lsだけ051の1/2区別を継承 | 公開0/1に追加のエラーABIを持ち込まない。原因別通知を増やす案では別途詳細状態の契約が必要 |
@@ -97,6 +97,7 @@ D1は新fs-consoleへの既存部品の同一ABIでの複製、D2は下記の入
 部品構成・処理順はD3、失敗値・通知の対応はD4の規約とする。
 
 公開fs_put/fs_get/fs_removeのレジスタ契約は上記の共通規約を維持する。
+052に複製するfs_mount、validate_header、validate_directoryは、051と同じ検査・戻り値を保持し、レジスタ割当てだけを変更してR2も保持する。051の元サンプル・ABIは変更しない。validate_fs_nameもR2を保持する。
 fs_put/fs_getのR2は0〜512、fs_removeのR2は任意で保持する。入力名は最大32 byte以内のNULと文法を検査する。
 無効名、長さ/容量513〜UINT32_MAXはR0=1、R2保持、媒体I/Oなし。
 有効ポインタ・領域非重複は呼出側の義務であり、任意の不正ポインタを安全に拒否する機能は加えない。
@@ -105,13 +106,14 @@ fs_listは051どおりR0=0/1/2と成功時の一覧表示を保持する。fs_fo
 
 | 部品 | 入力・結果 | 副作用・呼出し |
 |---|---|---|
-| validate_fs_name | R1=有効な32 byte領域。R0=0有効/1不正 | 名前保持、媒体I/O/出力なし、leaf。R1〜R7/flagはscratch |
-| find_fs_entry | mount成功済みdirectory、R1=検査済み名。R0=一致項目0〜7/未存在8、R2=最小空き0〜7/空きなし8 | directory/名前保持、leaf。R1/R3〜R7/flagはscratch。操作前の全検査を省略する入口にはしない |
+| validate_fs_name | R1=有効な32 byte領域。R0=0有効/1不正 | 名前とR2保持、媒体I/O/出力なし、leaf。R1/R3〜R7/flagはscratch |
+| find_fs_entry | mount成功済みdirectory、R1=検査済み名。R0=一致項目0〜7/未存在8、R3=最小空き0〜7/空きなし8、R2保持 | directory/名前保持、leaf。R1/R4〜R7/flagはscratch。操作前の全検査を省略する入口にはしない |
 | fs_put | R0=本文、R1=名前、R2=長さ。R0=0/1、R2入力値保持 | validate_fs_name / fs_mount / find_fs_entryを順次呼ぶ。以後は内部ループとsyscallのみ |
 | fs_get | R0=転送先、R1=名前、R2=容量。R0=0/1、成功時だけR2=実長 | 同上。容量/実長/paddingの全検査後だけ呼出側へコピー |
-| fs_remove | R1=名前。R0=0/1、R2入力値保持 | 同上。検索後はdirectory項目を0にしwriteする |
+| fs_remove | R1=名前。R0=0/1、R2入力値保持 | validate_fs_name / fs_mount / find_fs_entryを順次呼ぶ。検索後はdirectory項目を0にしwriteする |
 
-helperのR2は公開操作のR2とは別の一時結果であり、公開入口で入力R2を固定scratchへ保存する。
+find_fs_entryはR2を保持し、最小空きをR3へ返す。put/getはR3を受けて空き項目を選び、入力R2は固定scratchへ保存する。
+fs_removeはR2を退避せず、名前検査→mount（両validatorを含む）→検索入口→削除の全呼出し経路で一切書き換えないことで保持する。
 共通ABIでscratchとしたレジスタの保持を呼出側へ約束しない。すべてRETで通常復帰しSPを戻す。
 新FS部品は呼出側の本文/名前/コード/定数を保持し、get成功時だけ実長分の転送先を変更する。
 作業領域・使用済みstackは成否とも変更可能。固定scratchを使うため再入可能・並行実行可能とはしない。
@@ -196,9 +198,9 @@ FS作業領域と呼出側領域の配置・分離はD6の規約とする。stac
 | 0x5400〜0x541F | 呼出側consoleの分割/長さ/表示用（最大8 word、FS操作を跨ぐ状態） |
 | 0xFFFF4〜0xFFFFF | 最大3段のCALLI復帰アドレス |
 
-各状態は使う前に初期化する。wordは4 byteとして確保し、既存ISAのbyte操作で格納/復元してよい。
+各状態は使う前に初期化する。wordは4 byteとして確保する。保存R2のbyte操作による格納/復元はput/getの0〜512に限る。fs_removeの任意32bitのR2にはこの退避方法を適用せず、全呼出し経路で書き換えない。ポインタは有効メモリ範囲の値をbyte列として保存できる。
 上記scratch内で実装時に使う個別offsetをソースと検証に明記し、範囲を越えて退避しない。
-公開操作の入力R2はcalleeのscratch破壊から守り、失敗時も復元する。
+put/getの入力R2はcalleeのscratch破壊から守り、失敗時も復元する。removeのR2は全経路で保持する。
 呼出側consoleの状態は0x5400〜0x541Fへ置き、FS作業領域0x4000〜0x47FFと重ねない。
 FS部品は呼出側のこの状態領域を保持する。FS作業領域全体が成否とも変更可能という共通契約に例外を設けない。
 L3が新たに使用する0x4680〜0x46DFは051では予約だった範囲であり、旧fs-inspectの保持規約は変更しない。
@@ -217,6 +219,7 @@ fixture・期待byte列はhostで作ってよいが、検索/保存/取得/削�
 - 長さ: put/get容量0/1/255/256/511/512、513/UINT32_MAX拒否。0〜512の全実長でput→getし、00〜FF反復・全0・全FF・NUL/CR/LFを含む任意byteを照合する。
 - 項目: 空き0/1/8、穴、最小空き選択、満杯新規拒否/既存上書き、全8項目それぞれの上書き/削除/再利用。長い本文から短い本文への上書きでpadding全0を確認する。
 - 保持: putは本文/名前、getは失敗時に全転送先とR2、成功時に実長外の領域と名前、removeは名前/R2を保持。容量0/実長0でもdata readと全padding検査を確認する。
+- R2保持: 0、0xFFFFFFFF、0x12345678、0x80000000等を使い、複製したmount・両validator・validate_fs_name・find_fs_entryの入口、およびfs_remove全体の成功と各失敗経路（不正名、header/directory読込失敗・形式不正、欠落名、directory書込失敗）でR2保持を確認する。find_fs_entryはR3の最小空き結果も検査する。
 - 故障: 各操作のheader/directory読込、getのdata読込、putのdata/directory書込、removeのdirectory書込へ要求単位の失敗を注入。最初の失敗後に要求なし、R0/R2、通知、VM継続を確認する。hostのopen/seek/read/write/closeや部分writeは050回帰で確認し、write失敗時の旧媒体保持を期待しない。
 - 内容不正: header不正時directory未読、directory後半不正/重複時検索前拒否、getの最初/最後/中間padding非0を拒否して転送先保持。mount/lsはdataを読まず、putは旧dataのpadding不正でも正常上書き可能。本文実長内の破損は検出保証に含めない。
 - 再読込: 成功後に媒体を破損、失敗後に修復、書込失敗後に次の操作を行い、cache不使用と毎回のmountを確認する。I/O成功時には当該操作に必要なblock以外の全媒体byteを保持する。
@@ -230,8 +233,24 @@ fixture・期待byte列はhostで作ってよいが、検索/保存/取得/削�
 既存媒体を自動削除/formatせず、読者へ一時ファイルの手動解析を要求しない。
 実装後の実行手順はprograms/README.mdへ集約する。
 
-仕様上の未決事項はない。正確なテスト件数、命令数、binサイズ、実際のCALLI経路/SPは実装後の測定事項であり、現時点では未測定。
+仕様上の未決事項はない。テスト件数、命令数、binサイズ、実際のCALLI経路/SPの測定結果は下記に示す。
 053のeditor接続の詳細は本カードの対象外とする。
+
+## 実測結果（2026-12-03）
+
+fs-consoleと公開put/get/removeを実装した。新VM部品3,780ケース、複製した051部品2,223ケース、
+console統合128ケース通過。0〜512の全実長で00〜FF反復・全0・全FFを保存/取得し、媒体全byteと転送先を比較した。
+removeのR2は0/0xFFFFFFFF/0x12345678/0x80000000で成功・各失敗経路と各helperを検査し、命令ごとに保持を確認した。
+複製部分はdirectoryのR2→R0、mountのR2→R3というレジスタ置換だけで、元051の検査内容と一致する。
+コード/定数は3,054命令12,216 byte＋25文字列587 byte＝12,803 byte。末尾の次0x3203<=0x4000。
+asmを正本とし、ラベル定義数1024のassemblerで464ラベルの名前付き分岐を組み立てる。
+通常/独立ビルドassemblerの出力一致、独立ビルドVM、既存回帰、自己テスト、既存cmpと047/049-smokeを確認した。
+最大CALLI3段・12 byte、最小SP=0xFFFF4、quit後SP=0x100000、入力EOF後SP=0xFFFFC。
+main→公開操作→mount→validatorと、main→list→mount→validatorが最大経路である。
+検索は単一のfind_fs_entry入口（R0一致項目/R3最小空き、R2保持）とする。新検索・名前検査はleafであり、追加PUSH/POPはない。FS予約領域と呼出側状態を保持する。
+通常I/Oの別VM再起動で新規/上書き後の復元、直接/monitor復帰、故障後の再読込を確認した。
+操作手順は[programs/README](../../programs/README.md#day-52-名前付きファイルの保存読み込み削除)、
+検証構成は[テスト解説](../test-code-explanations/052-fixed-slot-filesystem.md)に示す。
 
 ## 記事との対応・対象外
 

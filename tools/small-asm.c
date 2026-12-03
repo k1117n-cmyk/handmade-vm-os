@@ -7,7 +7,7 @@
 
 #define MAX_LINE_LENGTH 256
 #define MAX_LABEL_LENGTH 63
-#define MAX_LABELS 256
+#define MAX_LABELS 1024
 #define MAX_PROGRAM_BYTES 0x100000u
 
 typedef struct {

@@ -943,3 +943,81 @@ make test-disk-directory-parts test-fs-inspect
 VM部品2,223・統合I/O77ケース。1,667命令・17文字列・7,069 byteです。
 有効な複数項目fixture、不正媒体、故障、直接/monitorの再起動は自動テストが隔離媒体で照合します。
 [仕様](../manual/specs/051-disk-directory.md)と[テスト解説](../manual/test-code-explanations/051-disk-directory.md)を参照してください。
+
+
+## Day 52 名前付きファイルの保存・読み込み・削除
+
+fs-consoleは、VM側で名前を検索し、disk.imgへ最大8ファイル・各512 byteを保存するサンプルです。
+hostはブロック転送だけを担当します。consoleの本文は最大63 byteの1行とし、LFを1つ加えて保存します。
+
+リポジトリ直下でビルドし、disk.imgがなければ新規作成します。
+
+```sh
+make
+./tools/create-disk-image disk.img
+./handmade-vm programs/fs-console.bin
+```
+
+既にdisk.imgがある場合は作成コマンドを省略します。作成ツールは既存ファイルを拒否します。
+起動時に自動初期化はしません。mkfs YESは媒体全体を消去するので、初期化してよい媒体でだけ実行します。
+以下は入力echoを含む端末表示の例です。
+
+```text
+FS> mkfs YES
+Formatted.
+FS> put memo.txt hello
+Saved.
+FS> ls
+memo.txt 6 bytes
+FS> quit
+Goodbye from fs console
+CPU halted.
+```
+
+同じ作業ディレクトリで `./handmade-vm programs/fs-console.bin` を再起動します。
+
+```text
+FS> get memo.txt
+hello
+FS> rm memo.txt
+Removed.
+FS> ls
+Empty.
+FS> quit
+Goodbye from fs console
+CPU halted.
+```
+
+helpは7行の操作一覧です。help / mkfs YES / ls / quitは行全体が完全一致したときだけ有効です。
+put nameは空行を保存し、put nameの後の最初の半角空白だけを本文の区切りとします。
+本文の先頭・末尾空白は保持します。get name / rm nameには余分な引数・末尾空白を付けません。
+名前はASCII英数字から始まる1〜31 byteで、後続に英数字と`.`・`_`・`-`を使えます。
+名前不正はInvalid name.、本文64 byte以上はText too long.となり、媒体へアクセスしません。
+入力は127 byteまで、CRは無視しLFで確定します。超過/NULはInput rejected.、未知コマンドはUnknown command.です。
+途中EOFはinput EOFで停止し、未確定行を実行しません。quit/EOFで自動保存はしません。
+
+put/get/rmは毎回headerと全directoryを再検査します。成否通知はSaved./Save failed.、
+取得失敗はLoad failed.、削除はRemoved./Remove failed.です。get成功時は本文だけを表示します。
+getで表示できるのは末尾LFを持つ1〜64 byteで、それ以前にNUL/CR/LFのない形式です。
+汎用FS部品が扱える任意byteでも、表示形式に合わなければ全文を出さずInvalid text.とします。
+lsは051と同じ一覧形式で、読込失敗はRead failed.、形式不正はInvalid filesystem.です。
+満杯でも同名上書きは可能です。rmはdirectory項目を解放し、次の新規putは最小の空き項目を再利用します。
+削除は安全なデータ消去ではなく、書込失敗後の旧媒体保持や電源断耐性も保証しません。
+
+monitorで `programs/fs-console.bin` を指定するか、`make run-fs-console` でも起動できます。
+通常のbin再生成とテストは次のとおりです。
+
+```sh
+./tools/small-asm programs/fs-console.asm programs/fs-console.bin
+make test-fixed-slot-filesystem-parts test-fs-console-inherited test-fs-console
+```
+
+programs/fs-console.asmが編集用の正本です。分岐・呼出先は名前付きラベルで書き、
+small-asmがアドレスを解決します。ラベル定義数の上限は1,024です。
+命令を挿入した後も、上記のassemblerコマンドでbinを再生成します。
+検索部品は入口を1つとし、R0へ一致項目、R3へ最小空きを返し、R2を保持します。
+assemblerのラベル上限と参照解決は `make test-small-asm-labels` で確認できます。
+
+3,054命令12,216 byte＋25文字列587 byte＝12,803 byte、末尾の次は0x3203です。
+[仕様](../manual/specs/052-fixed-slot-filesystem.md)と[テスト解説](../manual/test-code-explanations/052-fixed-slot-filesystem.md)に、
+部品・故障・保持規約と検証の内訳を示します。

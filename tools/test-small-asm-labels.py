@@ -60,6 +60,12 @@ with tempfile.TemporaryDirectory(prefix='small-asm-labels-') as directory:
     name = 'a' * 63
     words(f'JUMP {name}\n{name}: HALT\n', [0x68000004, 0x01000000])
     words(''.join(f'label{i}:\n' for i in range(256)) + 'CALLI label255\n', [0x69000000])
+    # The old 257-definition input is now valid; retain it as a success case.
+    words(''.join(f'label{i}:\n' for i in range(257)), [])
+    # Exactly 1024 labels at distinct addresses, with first/last references.
+    text = 'JUMP label1023\n' + ''.join(f'label{i}: HALT\n' for i in range(1024)) + 'CALLI label0\n'
+    words(text, [0x68001000] + [0x01000000] * 1024 + [0x69000004])
+
 
     for text, line, message in [
         ('loop:\nLOOP: HALT\n', 2, 'duplicate label'),
@@ -84,7 +90,7 @@ with tempfile.TemporaryDirectory(prefix='small-asm-labels-') as directory:
         ('a: HALT 0\n', 1, 'unsupported or invalid instruction'),
         ('a: .byte 65\n', 1, 'unsupported or invalid instruction'),
         ('a: ' + ' ' * 256 + '\n', 1, 'line too long'),
-        (''.join(f'label{i}:\n' for i in range(257)), 257, 'too many labels'),
+        (''.join(f'label{i}:\n' for i in range(1025)), 1025, 'too many labels'),
     ]:
         bad(text, line, message)
 
