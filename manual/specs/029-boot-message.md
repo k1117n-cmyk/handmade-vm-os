@@ -6,7 +6,7 @@
 目的: 外部バイナリ内に0終端文字列を配置し、起動メッセージ、help表示、終了メッセージを表示する
 命令長: 4 byte固定
 使う命令:
-  MOVI R0, address
+  MOVI
   SYSCALL 0
   SYSCALL 1
   SYSCALL 2
@@ -20,7 +20,7 @@
 書くレジスタ: R0, R1
 読むメモリ: memory[R0] から 0 byte まで
 書くメモリ: なし
-PCの変化: fetch時に +4
+PCの変化: 各命令のfetch時に +4。JUMP/JZ/JNZ成立時はPC = imm
 条件フラグの変化: CMPでzero_flagを更新する
 成功条件: 起動メッセージを表示して入力待ちになり、hでhelp表示、qで終了メッセージを表示して停止する
 ```
