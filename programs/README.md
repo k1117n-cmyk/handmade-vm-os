@@ -1021,3 +1021,209 @@ assemblerのラベル上限と参照解決は `make test-small-asm-labels` で�
 3,054命令12,216 byte＋25文字列587 byte＝12,803 byte、末尾の次は0x3203です。
 [仕様](../manual/specs/052-fixed-slot-filesystem.md)と[テスト解説](../manual/test-code-explanations/052-fixed-slot-filesystem.md)に、
 部品・故障・保持規約と検証の内訳を示します。
+
+<a id="include-demo"></a>
+
+## Day 53関連: includeでソースを分ける
+
+`.include "parts/body.asm"`は、その指示を書いたファイルからの相対パスでソースを取り込みます。指示は小文字の独立行に書き、ラベルは前の単独行へ置きます。最上位の入力パスはコマンド実行時の作業ディレクトリ基準です。
+
+`include-demo-flat.asm`は一つのファイルに入口・処理・文字列を書いた例です。`include-demo.asm`は処理を`parts/include-demo-routine.asm`、文字列を`parts/include-demo-messages.asm`へ分けた例です。どちらも6命令・34 byteで同じbinになります。
+
+```sh
+make programs/include-demo-flat.bin programs/include-demo.bin
+cmp programs/include-demo-flat.bin programs/include-demo.bin
+make run-include-demo
+make test-small-asm-include test-include-demo
+```
+
+実行結果は次の2行です。
+
+```text
+Include!
+CPU halted.
+```
+
+直接起動は`./handmade-vm programs/include-demo.bin`。monitorでも同じbinを指定できます。再生成は`./tools/small-asm programs/include-demo.asm programs/include-demo.bin`です。Makefileには二つの取込み先を明示依存として登録しています。
+
+2026-12-05の検証はinclude機能93ケース（故障注入30件を含む）、学習例14ケースです。学習例は固定byte列、分割前後一致、ラベル位置の移動、二つの取込み先の変更による再生成、直接/monitor実行を確認します。[仕様](../manual/specs/053-small-asm-include.md)と[解説](../manual/test-code-explanations/053-small-asm-include.md)を参照してください。
+
+<a id="shared-fs-parts"></a>
+
+## Day 53関連: 新editor用の共有FS部品を検証する
+
+programs/parts/fs-mount.asm、fs-file-ops.asm、fs-name-tables.asmは新editor専用のFS部品です。旧fs-consoleは単一asmのまま保持しています。断片には起動入口がなく、単独では実行しません。
+
+```sh
+make test-shared-filesystem-parts test-shared-filesystem-layout
+make build/shared-fs-probe.bin
+```
+
+公開のmount/put/get/removeで、媒体全byte・I/O順・戻り値・R2・呼出側領域・stackを検証します。2026-12-05の検証は5,421入力を対応付けた5,445ケースと、隔離コピーでの3断片の依存変更3ケースです。対応台帳はbuild/shared-fs-mapping.jsonに生成します。旧052の検証は従来のターゲットを保持しています。2026-12-11、新editor専用FSを0x6000〜0x67FFへ移し、新ハーネスnotes/053-shared-filesystem-test.cで同じ5,445ケースを通常/独立ビルドで確認しました。独立FS試験の呼出側領域は0x7000/0x7200です。
+
+tools/shared-fs-probe.asmとbuild/shared-fs-probe.binは配置測定・依存確認専用です。HALT 1命令を含むprobeは5,421 byteで、共有部品だけは1,322命令と文字列129 byteの5,417 byteです。新editorのbin・起動入口・host接続は含みません。[include仕様](../manual/specs/053-small-asm-include.md#fs-split-layout)と[解説](../manual/test-code-explanations/053-shared-filesystem.md)を参照してください。
+
+<a id="recovery-record-core"></a>
+
+## Day 53関連: host記録基本部品を検証する
+
+```sh
+make test-recovery-record-parts
+```
+
+記録基本部品の専用テストをビルドし、396プロセスケース・458回のdriver呼出しと、通常のOS境界による2ケースを実行します。ABI要求と状態表、本文記録の全byte/CRC、ID上限、公開前後の失敗、closeと資源解放を確認します。台帳はbuild/recovery-record-cases.jsonです。テストの媒体・記録は各ケースの一時ディレクトリへ隔離します。
+
+notes/recovery-host.hの記録ルートは管理1/2/3/4/5/8/15までです。要求検査は全15操作を扱います。媒体操作を含む公開dispatchは下記の別テストで検証します。ブロック入口とSYSCALL 16の検証は[VM接続](#recovery-vm-parts)を参照してください。対話型editorの起動は[操作手順](#disk-multiline-editor)を参照してください。[host仕様の実装範囲](../manual/specs/053-recovery-host-services.md#record-core-stage3)と[検証の解説](../manual/test-code-explanations/053-recovery-record-core.md)を参照してください。
+
+<a id="recovery-media-parts"></a>
+
+## Day 53関連: host媒体保存・復旧部品を検証する
+
+2026-12-06、[媒体処理の改訂規約](../manual/specs/053-recovery-host-services.md#media-open-questions)に合わせ、ID別生一時媒体の後始末・残置の照会/明示削除、DELETE_CHECKの104=0、COMMIT公開前後の失敗状態を部品検証しました。
+
+```sh
+make test-recovery-media-parts
+```
+
+2026-12-06に追加した媒体部品と公開dispatchの検証です。516プロセスケース・1,250回のdriver呼出しで、before/after記録、保存・復元、INSPECT、削除、I/O故障、確定不明と資源解放を照合します。台帳はbuild/recovery-media-cases.jsonです。
+
+故障差替えのない通常ビルドでもhelper等の30ケース・45呼出しと、実host乱数による保存→復元の2ケースを実行します。台帳はbuild/recovery-media-helper-native-cases.jsonとbuild/recovery-media-native-cases.jsonです。すべて専用一時ディレクトリを使い、既存のdisk.imgや復旧記録を変更しません。
+
+試験用driverがhostの編集用コピーへ既知byte列を書き込んで保存を確認します。VMのSYSCALL 16、14/15のview接続、VM上のFSとeditorはこの入口では実行しません。VM接続の検証は[別の入口](#recovery-vm-parts)で行います。Linuxでの確認は未実施です。[host仕様](../manual/specs/053-recovery-host-services.md#media-stage4)と[検証の解説](../manual/test-code-explanations/053-recovery-media.md)を参照してください。
+
+
+<a id="recovery-vm-parts"></a>
+
+## Day 53関連: 復旧サービスのVM接続を検証する
+
+```sh
+make test-recovery-host-parts
+```
+
+記録・媒体部品のhostテスト、VMのSYSCALL 16を使う同じベクトル、ブロック接続と終了/親子の追加テストを実行します。記録VMモード396ケース/458呼出し、媒体VMモード516ケース/1,250呼出しです。要求/状態だけの検査や媒体helper直呼びはVM命令実行とは区別します。媒体の更新モードはSYSCALL 15で全16 blockを編集用コピーへ書き込みます。
+
+追加テストだけを実行する場合は次を使います。
+
+```sh
+make test-recovery-vm
+```
+
+ブロック部品98ケース、VMの状態/終了/親子188ケース、故障差替えのない通常OS境界188ケース、通常VMの直接/monitor 9ケースを実行します。PLAINの旧14/15、コピーの分離、選択中の範囲・読書き拒否とFAILED/UNCERTAIN、RELEASE後のPLAIN復帰、子の独立性、HALT/EOF/命令エラー後の解放を照合します。記録は消さず、媒体全byteと無関係なファイルを期待値へ照合します。試験は専用一時ディレクトリを使います。
+
+台帳はbuild/recovery-record-vm-cases.json、build/recovery-media-vm-cases.json、build/recovery-block-host-cases.json、build/recovery-vm-cases.json、build/recovery-vm-native-cases.json、build/recovery-cli-cases.jsonです。macOSの通常・独立ソースビルドを確認し、Linuxの独立ビルド・実I/Oは未確認です。2026-12-10時点ではmacOSを対象とし、Linux対応・検証は保留です。新editorのbinと起動入口はまだありません。[仕様](../manual/specs/053-recovery-host-services.md#vm-stage5)と[検証の解説](../manual/test-code-explanations/053-recovery-vm.md)を参照してください。
+
+
+<a id="disk-editor-parts"></a>
+
+## disk editorの基本部品を検証する
+
+編集・LF列変換・名前準備・管理入力解析・確認状態・要求準備を実命令で検査します。実行はリポジトリ直下から行います。
+
+```sh
+make test-disk-editor-parts
+make build/disk-editor-probe.bin
+```
+
+台帳はbuild/disk-editor-cases.jsonです。編集226、codec/名前569、追加636ケースを区別し、既存ベクトルの出典と配置対応、追加ケースのSPを記録します。追加ケースは入力再利用、ID/YES、確認消費、予約領域、本文退避flagの無効化を照合します。ハーネスはFS/host用syscallを拒否します。共有FS自体は[共有FS部品検証](#shared-fs-parts)で検査します。
+
+probeはHALTから始まる部品の配置確認用で、対話操作の入口ではありません。2026-12-10の測定は10,113 byte、2,290命令、39文字列948 byte、align 5 byte、433ラベルです。editor2断片と共有FS3断片への依存再生成と独立ビルドの全byte一致を確認しています。新editor全体のbin・復旧操作の接続と全体I/Oはこの基本部品検証には含みません。save/backup/loadの経路は[接続検証](#disk-editor-storage)を参照してください。[仕様](../manual/specs/053-disk-multiline-editor.md#editor-parts-stage6)と[解説](../manual/test-code-explanations/053-disk-editor-parts.md)を参照してください。
+
+
+<a id="disk-editor-storage"></a>
+
+## disk editorのsave・backup・load接続を検証する
+
+リポジトリ直下から次を実行します。テストごとに作成する一時ディレクトリだけを使用します。
+
+```sh
+make test-disk-editor-storage
+make build/disk-editor-storage-probe.bin
+```
+
+接続断片はprograms/parts/disk-editor-storage.asm、入口はtools/disk-editor-storage-probe.asmです。テストが初期本文とコマンドを与え、本番のVM/FS/host経路で1操作を実行します。probeを単独で対話操作する入口ではありません。
+
+台帳はbuild/disk-editor-storage-cases.jsonです。2026-12-11、通常ビルドと隔離したソースからの独立ビルドで各169ケース（試験境界160、通常OS境界9）が通過しました。本文/媒体/全記録のbyte列、固定通知、予約領域、CALLI/RET、資源解放を照合します。通常OS境界版は故障差替えなしでhostの実乱数IDを使います。
+
+probeは12,229 byte（2,737命令、58文字列1,273 byte、align 8 byte、505ラベル）、最小SP=0xFFFF4です。通常/独立再アセンブルの全byte一致を確認します。6断片の依存をMakefileに含みます。新editor全体・復旧/管理経路・直接/monitorの対話操作はこの接続検証には含みません。[接続の解説](../manual/test-code-explanations/053-disk-editor-storage.md)と[仕様D5](../manual/specs/053-disk-multiline-editor.md#d5-recovery-flow)を参照してください。
+
+
+<a id="disk-editor-recovery"></a>
+
+## disk editorの復旧・記録管理の接続検証
+
+```sh
+make test-disk-editor-recovery
+make build/disk-editor-recovery-probe.bin
+```
+
+接続断片はprograms/parts/disk-editor-recovery.asm、入口はtools/disk-editor-recovery-probe.asmです。テストが初期本文・確認状態・1コマンドを与え、records/recover-text/recover-disk/forgetを本番VM/FS/hostへ接続します。probeを対話操作する入口ではありません。
+
+台帳はbuild/disk-editor-recovery-cases.jsonです。2026-12-11、通常/独立ソースビルドで各248ケース（試験境界239、通常OS境界9）が通過した。接続probeは16,305 byte、3,509命令、107文字列2,264 byte、整列5 byte、649ラベル、末尾の次0x3fb1、最小SP=0xFFFF4。
+
+固定通知、本文・全媒体・全記録、確認/退避対応、予約領域、CALLI/RETと資源解放を照合します。通常OS境界版の新IDは実host乱数です。独立ビルド/再アセンブルの全byte一致、6断片の依存再生成を確認しました。新配置と保存接続を同居させた1操作probeは[両接続入り検証](#disk-editor-combined)を参照してください。対話操作・再起動復旧と全体収容は[全体検証](#disk-multiline-editor)を参照してください。[解説](../manual/test-code-explanations/053-disk-editor-recovery.md)と[仕様の部分実績](../manual/specs/053-disk-multiline-editor.md#editor-recovery-stage8)を参照してください。
+
+
+<a id="disk-editor-combined"></a>
+
+## Day 53関連: 新配置で保存・復旧の両接続を検証する
+
+```sh
+make test-disk-editor-combined
+make build/disk-editor-combined-probe.bin
+```
+
+tools/disk-editor-combined-probe.asmは保存・復旧・基本2・共有FS3の7断片を各1回取り込みます。テストが用意した完全な1コマンドを入力を変更しないmatcherで振り分け、1操作後にHALTします。対話型editorの起動入口ではありません。
+
+2026-12-11、FS作業域だけを0x6000〜0x67FFへ移し、本文保護の転送/比較先を0x6400へ対応させました。editor作業域と表示文は保持します。通常/独立ソースビルドで単独の保存169・復旧248ケースに加え、両接続入りbinでも同じ169＋248ケースを確認しました。台帳はbuild/disk-editor-combined-storage-cases.jsonとbuild/disk-editor-combined-recovery-cases.jsonです。各ケースは専用プロセス/一時場所を使い、既存媒体へ触れません。
+
+両接続入りprobeは18,481 byte（3,971命令15,884 byte＋126文字列2,589 byte＋整列8 byte）、721ラベル、末尾の次0x4831、新上限20,480 byteまで1,999 byteです。入口は入力を変更しないmatcherによる振分けと終了先の18命令で、旧測定のHALT 2命令より64 byte増えています。最小SP=0xFFFF4、RETのPC/SP復帰、旧FS域を含む全コード/定数・新FS予約域保持、本文/媒体/記録・固定通知・資源解放を確認しました。再組立/独立ビルドの全byte一致と7断片の依存再生成も照合しています。
+
+これは新配置の部品と1操作接続の結果です。対話用mainと全体SP・再起動の検証は[全体検証](#disk-multiline-editor)を参照してください。[仕様の実測](../manual/specs/053-disk-multiline-editor.md#editor-relocation-2026-12-11)を参照してください。
+
+<a id="disk-multiline-editor"></a>
+
+## 自作FSで複数行を保存・復元する
+
+```sh
+make all
+vm_project="$PWD"
+vm_demo="$(mktemp -d)"
+cd "$vm_demo"
+"$vm_project/handmade-vm" "$vm_project/programs/fs-console.bin"
+# mkfs YES → quit
+"$vm_project/handmade-vm" "$vm_project/programs/disk-multiline-editor.bin"
+# insert 1 alpha → insert 2 → save memo.txt → quit
+"$vm_project/handmade-vm" "$vm_project/programs/disk-multiline-editor.bin"
+# show は Empty buffer.。load memo.txt → show で2行を復元
+```
+
+作業ディレクトリのdisk.imgと.vm-recovery/を使います。初期化は媒体の内容を消すため、
+上の例は専用の空の作業場所を使ってください。editor自身は自動初期化しません。
+起動時は0行で、自動load/saveは行いません。既定名はlines.txt、明示名は操作ごとです。
+リポジトリ直下からのmake run-disk-multiline-editorも利用でき、その作業場所の媒体を使います。
+最大8行・各63 byte、空行と末尾空行もLF形式で保存します。名前はhostファイル名へのfallbackに使いません。
+helpで編集と復旧操作の一覧を表示します。
+
+通常saveは本文復旧記録と媒体置換を伴い、結果・Recovery ID・Text recordを表示します。
+Save uncertain.は確定不明です。recordsで状態を調べ、recover-text IDで本文復元の確認画面を出し、
+直後のrecover-text ID YESで実行します。空でない本文は先にbackup nameで退避します。
+recover-disk IDは媒体全体を復元し、他ファイルにも影響します。現在本文は保持します。
+forget IDも確認後のYESが必要です。確認とYESの間に別の入力を挟むと確認を解除します。
+quitとEOFは自動保存しません。IDはrecordsから選びます。
+
+monitorでは./handmade-vmを引数なしで起動し、programs/disk-multiline-editor.binを指定します。
+quitでmonitorへ戻り、再起動後も明示loadが必要です。
+
+```sh
+make programs/disk-multiline-editor.bin
+./tools/small-asm programs/disk-multiline-editor.asm /tmp/disk-multiline-editor.bin
+cmp programs/disk-multiline-editor.bin /tmp/disk-multiline-editor.bin
+make test-disk-multiline-editor
+```
+
+正本は入口asmと7断片です。Makeは全8ファイルの変更でbinを再生成します。
+検証は専用の一時ディレクトリで行い、作業場所の媒体・復旧記録を変更しません。
+台帳はbuild/disk-multiline-editor-cases.json。通常/独立ビルドで364論理ケース
+（旧編集280＋全体84）を確認し、全体binは19,181 byte、最小SP=0xFFFF4です。
+通常OS境界と製品VM、故障注入版を区別します。[仕様の全体実績](../manual/specs/053-disk-multiline-editor.md#editor-interactive-stage9)と
+[検証の解説](../manual/test-code-explanations/053-disk-multiline-editor.md)を参照してください。

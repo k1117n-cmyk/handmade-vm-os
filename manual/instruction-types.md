@@ -77,7 +77,7 @@ HALT
 | `3` | memory-register instruction | レジスタが指すメモリを読み書きする | `LDB`, `STB` |
 | `4` | immediate instruction | 命令内の即値を使う | `MOVI` |
 | `5` | direct memory instruction | 命令内の即値アドレスでメモリを読み書きする | `LDDI`, `STDI` |
-| `6` | syscall / control flow instruction | VM外側のサービス呼び出し、またはPC変更 | `SYSCALL 0`, `SYSCALL 1`, `SYSCALL 2`, `SYSCALL 3`, `SYSCALL 4`, `SYSCALL 5`, `SYSCALL 6`, `SYSCALL 8`, `SYSCALL 9`, `SYSCALL 10`, `SYSCALL 11`, `SYSCALL 12`, `SYSCALL 13`, `SYSCALL 14`, `SYSCALL 15`, `JUMP`, `CALLI`, `JZ`, `JNZ` |
+| `6` | syscall / control flow instruction | VM外側のサービス呼び出し、またはPC変更 | `SYSCALL 0`, `SYSCALL 1`, `SYSCALL 2`, `SYSCALL 3`, `SYSCALL 4`, `SYSCALL 5`, `SYSCALL 6`, `SYSCALL 8`, `SYSCALL 9`, `SYSCALL 10`, `SYSCALL 11`, `SYSCALL 12`, `SYSCALL 13`, `SYSCALL 14`, `SYSCALL 15`, `SYSCALL 16`, `JUMP`, `CALLI`, `JZ`, `JNZ` |
 | `7` | stack instruction | スタックへ値を積む、または取り出す | `PUSH`, `POP` |
 
 未使用の `type` は、現時点では未定義です。
@@ -118,6 +118,7 @@ RET:  inst == 0x02000000
 | `SYSCALL 13` | `type=6, op=0, imm=13` | `R0`転送先、`R1`名前、`R2`容量、結果`R0`0/1・成功時`R2`実長 | syscall instruction | [specs/049-multiline-storage.md](specs/049-multiline-storage.md) |
 | `SYSCALL 14` | `type=6, op=0, imm=14` | `R0`転送先512 byte、`R1`block番号0〜15、結果`R0`0/1 | syscall instruction | [specs/050-block-storage.md](specs/050-block-storage.md) |
 | `SYSCALL 15` | `type=6, op=0, imm=15` | `R0`転送元512 byte、`R1`block番号0〜15、結果`R0`0/1 | syscall instruction | [specs/050-block-storage.md](specs/050-block-storage.md) |
+| `SYSCALL 16` | `type=6, op=0, imm=16` | `R0`管理操作1〜15、`R1`要求128 byte、結果`R0`0〜8 | syscall instruction | [specs/053-disk-editor-recovery.md](specs/053-disk-editor-recovery.md#host-detail-proposal) |
 | `JUMP imm` | `type=6, op=8` | `imm` | control flow instruction | [specs/018-jump-jz.md](specs/018-jump-jz.md) |
 | `CALLI imm` | `type=6, op=9` | `imm`, `SP` | control flow instruction | [specs/020-calli-ret.md](specs/020-calli-ret.md) |
 | `JZ imm` | `type=6, op=10` | `imm`, `zero_flag` | control flow instruction | [specs/018-jump-jz.md](specs/018-jump-jz.md) |
@@ -157,6 +158,7 @@ RET:  inst == 0x02000000
 | `SYSCALL 13` | `0x6000000D` | `60 00 00 0D` |
 | `SYSCALL 14` | `0x6000000E` | `60 00 00 0E` |
 | `SYSCALL 15` | `0x6000000F` | `60 00 00 0F` |
+| `SYSCALL 16` | `0x60000010` | `60 00 00 10` |
 | `JUMP 0x10` | `0x68000010` | `68 00 00 10` |
 | `CALLI 0x20` | `0x69000020` | `69 00 00 20` |
 | `JZ 0x20` | `0x6A000020` | `6A 00 00 20` |

@@ -36,6 +36,15 @@
 | 外部バイナリローダー | `program.bin` を `memory[0]` から読み込む | [specs/021-binary-loader.md](specs/021-binary-loader.md) |
 | monitor mode | 引数なしで起動し、実行する `.bin` をhost側プロンプトから選ぶ | [specs/031-monitor-mode.md](specs/031-monitor-mode.md) |
 | hello.bin 作成ツール | 最小バイナリを生成する | [specs/022-hello-binary-writer.md](specs/022-hello-binary-writer.md) |
+| Day 53関連: 保存失敗からの復旧 | 本文復旧記録・媒体作業コピー・明示復元の設計 | [specs/053-disk-editor-recovery.md](specs/053-disk-editor-recovery.md) |
+| Day 53関連: editor収容方式の比較と改訂内容 | asm正本・D先行、FS作業域の移動とコード上限20,480 byteの設計理由 | [specs/053-editor-capacity-proposal.md](specs/053-editor-capacity-proposal.md) |
+| Day 53関連: 復旧hostサービス | ABI・状態・I/O契約は規約。記録・媒体部品とブロック入口・VM接続をmacOSで検証。Linux対応・検証は保留。save・backup・load接続の検証は下記の接続解説を参照 | [specs/053-recovery-host-services.md](specs/053-recovery-host-services.md) |
+| Day 53関連: 復旧サービスのVM接続検証 | 同一ABIベクトル、媒体コピー、終了/親子と通常OS境界 | [test-code-explanations/053-recovery-vm.md](test-code-explanations/053-recovery-vm.md) |
+| Day 53関連: editor基本部品 | 編集・codec・名前・管理入力/確認状態の実命令検証 | [test-code-explanations/053-disk-editor-parts.md](test-code-explanations/053-disk-editor-parts.md) |
+| Day 53関連: save・backup・load接続 | editor・FS・hostの経路、本文/媒体/記録保持と主結果・解放の検証 | [test-code-explanations/053-disk-editor-storage.md](test-code-explanations/053-disk-editor-storage.md) |
+| Day 53関連: 復旧・記録管理接続 | 本文保護・媒体復元・確認再検査・一覧/削除・新配置の両接続入り検証 | [test-code-explanations/053-disk-editor-recovery.md](test-code-explanations/053-disk-editor-recovery.md) |
+| Day 53: 対話型FS editor | 連続入力・保存/復旧・再起動・全体収容/SPの検証 | [test-code-explanations/053-disk-multiline-editor.md](test-code-explanations/053-disk-multiline-editor.md) |
+| Day 53関連: small-asmのincludeによるソース分割 | 構文・共通ラベル・取込み診断と学習例の検証、共有FS断片の規約・作成確認計画 | [specs/053-small-asm-include.md](specs/053-small-asm-include.md) |
 | small-asm文字列・配置 | ASCII文字列・終端0・整列・MOVIの名前参照 | [specs/039-small-asm-strings.md](specs/039-small-asm-strings.md) |
 | small-asmラベル対応 | 前方参照を含む分岐・CALLIの名前解決 | [specs/038-small-asm-labels.md](specs/038-small-asm-labels.md) |
 | small-asm命令対応拡張 | メモリ操作とサブルーチンの5命令を追加 | [specs/037-small-asm-instructions.md](specs/037-small-asm-instructions.md) |
@@ -54,7 +63,7 @@
 | Day 50・L1 | ブロック入出力とL共通設計 | [specs/050-block-storage.md](specs/050-block-storage.md) |
 | Day 51・L2 | 媒体形式・初期化・ディレクトリ一覧 | [specs/051-disk-directory.md](specs/051-disk-directory.md) |
 | Day 52・L3 | 名前付きファイルの保存・読み込み・削除 | [specs/052-fixed-slot-filesystem.md](specs/052-fixed-slot-filesystem.md) |
-| Day 53・L4（仕様案） | 自作FSと複数行editorの接続 | [specs/053-disk-multiline-editor.md](specs/053-disk-multiline-editor.md) |
+| Day 53・L4 | 自作FSと複数行editorの接続・配置と収容・検証計画 | [specs/053-disk-multiline-editor.md](specs/053-disk-multiline-editor.md) |
 | 複数行の名前付き保存・復元 | K2のLF形式・512 byte転送12/13・全体検証後load反映 | [specs/049-multiline-storage.md](specs/049-multiline-storage.md) |
 | メモリ上の複数行編集 | 固定長8行・行番号で表示/挿入/置換/削除するK1 | [specs/048-multiline-editor.md](specs/048-multiline-editor.md) |
 | shellからeditorへの名前転送 | edit [name] / syscall 11・独立した子へ名前を渡し、save/loadの既定名にする | [specs/047-editor-name-transfer.md](specs/047-editor-name-transfer.md) |
@@ -198,3 +207,9 @@ argument-shellは254命令・14文字列・1303 byte、argument-editorは310命�
 [Day 51のテスト解説](test-code-explanations/051-disk-directory.md)では、VMによる媒体全体の検査、17回の初期化書込と故障、一覧の全検査後出力を説明します。
 
 [Day 52のテスト解説](test-code-explanations/052-fixed-slot-filesystem.md)では、名前検索・保存・取得・削除、R2保持、故障時の転送先保持と再起動を説明します。
+
+includeによるソース分割の処理・配置・故障検証は[Day 53関連の解説](test-code-explanations/053-small-asm-include.md)を参照してください。
+
+新editor専用の共有FS部品の検証と省コード化は[解説](test-code-explanations/053-shared-filesystem.md)、実行は[部品検証手順](../programs/README.md#shared-fs-parts)を参照してください。
+
+復旧hostの記録基本部品は[実装範囲](specs/053-recovery-host-services.md#record-core-stage3)、[検証の解説](test-code-explanations/053-recovery-record-core.md)、[実行手順](../programs/README.md#recovery-record-core)を参照してください。媒体部品と公開dispatchは[実装範囲](specs/053-recovery-host-services.md#media-stage4)、[検証の解説](test-code-explanations/053-recovery-media.md)、[実行手順](../programs/README.md#recovery-media-parts)を参照してください。VM接続の検証は[解説](test-code-explanations/053-recovery-vm.md)を参照してください。

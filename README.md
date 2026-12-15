@@ -33,7 +33,7 @@
 最終的には次の形を目指します。
 
 ```text
-host macOS/Linux
+host macOS（Linux対応は保留、2026-12-10時点）
   -> 自作VM本体 C
   -> 自作CPU ISA
   -> 自作OS
@@ -49,6 +49,8 @@ host macOS/Linux
 | [notes/](notes/) | 命令・部品のCテストと統合VMの`vm.c` |
 | [programs/](programs/README.md) | VM上で動かすサンプルと、実行・再生成・テストの手順 |
 | [tools/](tools/) | assembler、バイナリ作成ツール、自動テスト |
+
+ソースをincludeで分ける学習例は[実行手順](programs/README.md#include-demo)、disk editorは[基本部品の検証手順](programs/README.md#disk-editor-parts)と[save・backup・loadの接続検証手順](programs/README.md#disk-editor-storage)、[復旧・記録管理の接続検証手順](programs/README.md#disk-editor-recovery)、[新配置の両接続入り検証手順](programs/README.md#disk-editor-combined)を参照してください。
 
 ## 現在地と次の候補
 
@@ -207,3 +209,5 @@ LDB R0, [R1]    regs[0] = memory[regs[1]]
 参考にしている教材や記事は [ATTRIBUTION.md](ATTRIBUTION.md) にまとめています。
 
 GitHub公開前の確認手順は [PUBLISHING.md](PUBLISHING.md) にまとめています。
+
+自作FSを使う複数行editorの[操作・再生成・検証手順](programs/README.md#disk-multiline-editor)を参照してください。

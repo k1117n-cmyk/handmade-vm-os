@@ -6,7 +6,7 @@
 #include "line-storage.h"
 #include "named-line-storage.h"
 #include "named-byte-storage.h"
-#include "block-storage.h"
+#include "recovery-host.h"
 #include "program-launch.h"
 
 #define MEMORY_SIZE (1024 * 1024)
@@ -20,6 +20,7 @@ typedef struct {
     bool zero_flag;
     bool running;
     bool is_child;
+    RecoveryHost recovery;
 } VM;
 
 typedef struct {
@@ -36,6 +37,7 @@ static void init_vm(VM *vm) {
     vm->pc = 0x00000000;
     vm->sp = 0x00100000;
     vm->running = true;
+    recovery_host_init(&vm->recovery);
 }
 
 static uint32_t read_u32_be(const uint8_t *memory, uint32_t address) {
@@ -283,13 +285,16 @@ static void execute(VM *vm, DecodedInst inst) {
             if (result == 0) vm->regs[2] = actual;
             vm->regs[0] = result;
         } else if (inst.imm == 14) {
-            vm->regs[0] = read_block(vm->memory, MEMORY_SIZE, vm->regs[0], vm->regs[1]);
+            vm->regs[0] = recovery_host_read_block(&vm->recovery, vm->memory, MEMORY_SIZE, vm->regs[0], vm->regs[1]);
         } else if (inst.imm == 15) {
-            vm->regs[0] = write_block(vm->memory, MEMORY_SIZE, vm->regs[0], vm->regs[1]);
+            vm->regs[0] = recovery_host_write_block(&vm->recovery, vm->memory, MEMORY_SIZE, vm->regs[0], vm->regs[1]);
+        } else if (inst.imm == 16) {
+            vm->regs[0] = recovery_host_dispatch(&vm->recovery, vm->memory, MEMORY_SIZE,
+                                                  vm->regs[0], vm->regs[1]);
         } else if (inst.imm == 11) {
             vm->regs[0] = launch_argument_editor(vm);
         } else if (inst.imm == 6 || inst.imm == 8) {
-            if (vm->is_child) {
+            if (vm->is_child || recovery_host_child_blocked(&vm->recovery)) {
                 vm->regs[0] = 1;
             } else {
                 vm->regs[0] = inst.imm == 6 ? launch_program() : launch_editor();
@@ -358,19 +363,18 @@ static void execute(VM *vm, DecodedInst inst) {
 }
 
 static bool run(VM *vm) {
+    bool success = false;
     while (vm->running) {
         uint32_t inst;
-
-        if (!fetch(vm, &inst)) {
-            return false;
-        }
-
+        if (!fetch(vm, &inst)) break;
         execute(vm, decode(inst));
         if (!vm->running) {
-            return inst == 0x01000000;
+            success = inst == 0x01000000;
+            break;
         }
     }
-    return false;
+    recovery_host_dispose(&vm->recovery);
+    return success;
 }
 
 static uint32_t launch_loaded_program(bool (*loader)(unsigned char *, size_t)) {
@@ -382,6 +386,7 @@ static uint32_t launch_loaded_program(bool (*loader)(unsigned char *, size_t)) {
     init_vm(child);
     child->is_child = true;
     bool success = loader(child->memory, MEMORY_SIZE) && run(child);
+    recovery_host_dispose(&child->recovery);
     free(child);
     return success ? 0 : 1;
 }
@@ -396,7 +401,7 @@ static uint32_t launch_editor(void) {
 
 static uint32_t launch_argument_editor(VM *parent) {
     char name[EDITOR_NAME_SIZE];
-    if (parent->is_child ||
+    if (parent->is_child || recovery_host_child_blocked(&parent->recovery) ||
         !copy_editor_name(parent->memory, MEMORY_SIZE, parent->regs[0], name))
         return 1;
     VM *child = malloc(sizeof(*child));
@@ -409,6 +414,7 @@ static uint32_t launch_argument_editor(VM *parent) {
         child->regs[0] = EDITOR_STARTUP_NAME;
         success = run(child);
     }
+    recovery_host_dispose(&child->recovery);
     free(child);
     return success ? 0 : 1;
 }
@@ -472,6 +478,7 @@ static bool run_program_file(const char *path) {
     init_vm(&vm);
 
     if (!load_program_file(&vm, path)) {
+        recovery_host_dispose(&vm.recovery);
         return false;
     }
 
@@ -535,6 +542,7 @@ int main(int argc, char **argv) {
         if (strcmp(argv[1], "--self-test") == 0) {
             load_test_program(&vm);
         } else if (!load_program_file(&vm, argv[1])) {
+            recovery_host_dispose(&vm.recovery);
             return 1;
         }
 

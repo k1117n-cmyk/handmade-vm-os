@@ -6,6 +6,7 @@
 #include <string.h>
 
 #define MAX_LINE_LENGTH 256
+#include "small-asm-source.h"
 #define MAX_LABEL_LENGTH 63
 #define MAX_LABELS 1024
 #define MAX_PROGRAM_BYTES 0x100000u
@@ -419,17 +420,14 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    FILE *input = fopen(argv[1], "r");
-
-    if (input == NULL) {
-        perror(argv[1]);
-        return 1;
-    }
+    AsmSource source;
+    if (!asm_source_open(&source, argv[1])) return 1;
+    FILE *input = source.text;
 
     FILE *staged = tmpfile();
     if (staged == NULL) {
         perror("temporary output");
-        fclose(input);
+        asm_source_destroy(&source);
         return 1;
     }
 
@@ -442,10 +440,6 @@ int main(int argc, char **argv) {
         while (fgets(line, sizeof(line), input) != NULL) {
             line_number++;
             diagnostic = "unsupported or invalid instruction";
-            if (strchr(line, '\n') == NULL && !feof(input)) {
-                diagnostic = "line too long";
-                goto source_error;
-            }
             char *clean = prepare_line(line, address);
             if (clean == NULL) {
                 goto source_error;
@@ -489,20 +483,21 @@ int main(int argc, char **argv) {
             }
             continue;
 
-source_error:
-            fprintf(stderr, "%s:%u: %s\n", argv[1], line_number, diagnostic);
+source_error:;
+            AsmSourceOrigin origin = source.origins[line_number - 1];
+            fprintf(stderr, "%s:%u: %s\n", origin.path, origin.line, diagnostic);
             fclose(staged);
-            fclose(input);
+            asm_source_destroy(&source);
             return 1;
         }
         if (ferror(input) || (current_pass == 1 && fseek(input, 0, SEEK_SET) != 0)) {
-            perror(argv[1]);
+            perror("temporary source");
             fclose(staged);
-            fclose(input);
+            asm_source_destroy(&source);
             return 1;
         }
     }
-    fclose(input);
+    asm_source_destroy(&source);
 
     if (ferror(staged) || fflush(staged) != 0 || fseek(staged, 0, SEEK_SET) != 0) {
         perror("temporary output");

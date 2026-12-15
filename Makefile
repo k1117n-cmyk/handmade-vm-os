@@ -32,7 +32,10 @@ ASM_PROGRAMS := \
 	programs/stored-multiline-editor.asm \
 	programs/block-demo.asm \
 	programs/fs-inspect.asm \
-	programs/fs-console.asm
+	programs/fs-console.asm \
+	programs/include-demo-flat.asm \
+	programs/disk-multiline-editor.asm \
+	programs/include-demo.asm
 
 BIN_PROGRAMS := $(ASM_PROGRAMS:.asm=.bin)
 DATA_PROGRAMS := programs/echo-command.bin programs/word-command-loop.bin programs/word-command-compare.bin programs/boot-message.bin programs/line-buffer.bin programs/word-command.bin programs/word-command-subroutine.bin
@@ -41,10 +44,10 @@ DATA_PROGRAMS := programs/echo-command.bin programs/word-command-loop.bin progra
 
 all: $(VM) programs tools/create-disk-image
 
-$(VM): notes/vm.c notes/line-storage.h notes/program-launch.h notes/named-line-storage.h notes/named-byte-storage.h notes/block-storage.h
+$(VM): notes/vm.c notes/recovery-host.h notes/line-storage.h notes/program-launch.h notes/named-line-storage.h notes/named-byte-storage.h notes/block-storage.h
 	$(CC) $(CFLAGS) $< -o $@
 
-$(SMALL_ASM): tools/small-asm.c
+$(SMALL_ASM): tools/small-asm.c tools/small-asm-source.h
 	$(CC) $(CFLAGS) $< -o $@
 
 $(BOOT_MESSAGE_WRITER): tools/write-boot-message-bin.c
@@ -365,3 +368,137 @@ run-fs-console: $(VM) programs/fs-console.bin
 test-fs-console-inherited: $(SMALL_ASM)
 	$(CC) $(CFLAGS) notes/052-fixed-slot-filesystem-test.c -o /tmp/052-fs-test
 	python3 tools/test-fs-console-inherited.py ./$(SMALL_ASM) /tmp/052-fs-test
+
+.PHONY: test-small-asm-include
+test-small-asm-include: $(SMALL_ASM)
+	mkdir -p build
+	$(CC) $(CFLAGS) tools/test-expand-small-asm.c -o build/test-expand-small-asm
+	$(CC) $(CFLAGS) tools/test-small-asm-source-faults.c -o build/test-small-asm-source-faults
+	python3 tools/test-small-asm-include.py ./$(SMALL_ASM) ./build/test-expand-small-asm ./build/test-small-asm-source-faults
+
+programs/include-demo.bin: programs/parts/include-demo-routine.asm programs/parts/include-demo-messages.asm
+
+.PHONY: run-include-demo test-include-demo
+run-include-demo: $(VM) programs/include-demo.bin
+	./$(VM) programs/include-demo.bin
+
+test-include-demo: $(SMALL_ASM) $(VM) programs/include-demo-flat.bin programs/include-demo.bin
+	python3 tools/test-include-demo.py ./$(SMALL_ASM) ./$(VM)
+
+.PHONY: test-shared-filesystem-parts
+test-shared-filesystem-parts: $(SMALL_ASM) programs/parts/fs-mount.asm programs/parts/fs-file-ops.asm programs/parts/fs-name-tables.asm
+	mkdir -p build
+	$(CC) $(CFLAGS) tools/test-expand-small-asm.c -o build/test-expand-small-asm
+	$(CC) $(CFLAGS) notes/053-shared-filesystem-test.c -o build/shared-fs-test
+	python3 tools/test-shared-filesystem-parts.py ./$(SMALL_ASM) ./build/shared-fs-test ./build/test-expand-small-asm build/shared-fs-mapping.json
+
+build/shared-fs-probe.bin: tools/shared-fs-probe.asm programs/parts/fs-mount.asm programs/parts/fs-file-ops.asm programs/parts/fs-name-tables.asm $(SMALL_ASM)
+	mkdir -p build
+	$(SMALL_ASM) $< $@
+
+.PHONY: test-shared-filesystem-layout
+test-shared-filesystem-layout:
+	python3 tools/test-shared-filesystem-layout.py
+
+.PHONY: test-recovery-record-parts
+test-recovery-record-parts: notes/recovery-host.h notes/053-recovery-host-test.c notes/053-recovery-record-faults.h notes/053-recovery-record-native-test.c
+	mkdir -p build
+	$(CC) $(CFLAGS) notes/053-recovery-host-test.c -o build/recovery-record-test
+	$(CC) $(CFLAGS) notes/053-recovery-record-native-test.c -o build/recovery-record-native-test
+	python3 tools/test-recovery-host.py ./build/recovery-record-test build/recovery-record-cases.json
+	python3 tools/test-recovery-record-native.py ./build/recovery-record-native-test
+
+.PHONY: test-recovery-media-parts
+test-recovery-media-parts: notes/recovery-host.h notes/053-recovery-media-test.c notes/053-recovery-record-faults.h notes/053-recovery-media-native-test.c
+	mkdir -p build
+	$(CC) $(CFLAGS) notes/053-recovery-media-test.c -o build/recovery-media-test
+	$(CC) $(CFLAGS) -DRECOVERY_NATIVE_TEST notes/053-recovery-media-test.c -o build/recovery-media-helper-native-test
+	$(CC) $(CFLAGS) notes/053-recovery-media-native-test.c -o build/recovery-media-native-test
+	python3 tools/test-recovery-media.py ./build/recovery-media-test build/recovery-media-cases.json
+	python3 tools/test-recovery-media.py ./build/recovery-media-helper-native-test build/recovery-media-helper-native-cases.json --native
+	python3 tools/test-recovery-media-native.py ./build/recovery-media-native-test build/recovery-media-native-cases.json
+
+.PHONY: test-recovery-host-parts
+test-recovery-host-parts: test-recovery-record-parts test-recovery-media-parts test-recovery-vm $(VM)
+	mkdir -p build
+	$(CC) $(CFLAGS) -DRECOVERY_VM_TEST notes/053-recovery-host-test.c -o build/recovery-record-vm-test
+	$(CC) $(CFLAGS) -DRECOVERY_VM_TEST notes/053-recovery-media-test.c -o build/recovery-media-vm-test
+	python3 tools/test-recovery-host.py ./build/recovery-record-vm-test build/recovery-record-vm-cases.json
+	python3 tools/test-recovery-media.py ./build/recovery-media-vm-test build/recovery-media-vm-cases.json
+
+.PHONY: test-recovery-vm
+test-recovery-vm: $(VM) notes/053-recovery-vm-test.c notes/053-recovery-vm-entry.h
+	mkdir -p build
+	$(CC) $(CFLAGS) -DRECOVERY_BLOCK_HOST_TEST notes/053-recovery-vm-test.c -o build/recovery-block-host-test
+	python3 tools/test-recovery-vm.py ./build/recovery-block-host-test build/recovery-block-host-cases.json --block-only
+	$(CC) $(CFLAGS) notes/053-recovery-vm-test.c -o build/recovery-vm-test
+	$(CC) $(CFLAGS) -DRECOVERY_NATIVE_TEST notes/053-recovery-vm-test.c -o build/recovery-vm-native-test
+	python3 tools/test-recovery-vm.py ./build/recovery-vm-test build/recovery-vm-cases.json
+	python3 tools/test-recovery-vm.py ./build/recovery-vm-native-test build/recovery-vm-native-cases.json --native
+	python3 tools/test-recovery-cli.py ./$(VM) build/recovery-cli-cases.json
+
+# Day 53, step 6: editor components only; FS/host operation wiring follows later.
+.PHONY: test-disk-editor-parts
+test-disk-editor-parts: $(SMALL_ASM) programs/parts/disk-editor-core.asm programs/parts/disk-editor-helpers.asm tools/disk-editor-probe.asm
+	mkdir -p build
+	$(CC) $(CFLAGS) tools/test-expand-small-asm.c -o build/test-expand-small-asm
+	$(CC) $(CFLAGS) notes/053-disk-editor-test.c -o build/disk-editor-test
+	python3 tools/test-disk-editor-parts.py ./$(SMALL_ASM) ./build/disk-editor-test ./build/test-expand-small-asm build/disk-editor-cases.json
+
+build/disk-editor-probe.bin: tools/disk-editor-probe.asm programs/parts/disk-editor-core.asm programs/parts/disk-editor-helpers.asm programs/parts/fs-mount.asm programs/parts/fs-file-ops.asm programs/parts/fs-name-tables.asm $(SMALL_ASM)
+	mkdir -p build
+	$(SMALL_ASM) $< $@
+
+# Stage-7 connection probe; not the interactive editor.
+DISK_EDITOR_STORAGE_PARTS = programs/parts/disk-editor-storage.asm programs/parts/disk-editor-core.asm programs/parts/disk-editor-helpers.asm programs/parts/fs-mount.asm programs/parts/fs-file-ops.asm programs/parts/fs-name-tables.asm
+.PHONY: test-disk-editor-storage
+build/disk-editor-storage-probe.bin: tools/disk-editor-storage-probe.asm $(DISK_EDITOR_STORAGE_PARTS) $(SMALL_ASM)
+	mkdir -p build
+	./$(SMALL_ASM) $< $@
+
+test-disk-editor-storage: build/disk-editor-storage-probe.bin notes/053-disk-editor-storage-test.c notes/053-recovery-record-faults.h notes/vm.c notes/recovery-host.h
+	$(CC) $(CFLAGS) tools/test-expand-small-asm.c -o build/test-expand-small-asm
+	$(CC) $(CFLAGS) notes/053-disk-editor-storage-test.c -o build/disk-editor-storage-test
+	$(CC) $(CFLAGS) -DRECOVERY_NATIVE_TEST notes/053-disk-editor-storage-test.c -o build/disk-editor-storage-native-test
+	python3 tools/test-disk-editor-storage.py ./build/disk-editor-storage-test ./build/disk-editor-storage-native-test ./build/disk-editor-storage-probe.bin build/disk-editor-storage-cases.json ./build/test-expand-small-asm
+
+# Stage-8 recovery connection probe; interactive integration is separate.
+DISK_EDITOR_RECOVERY_PARTS = programs/parts/disk-editor-recovery.asm programs/parts/disk-editor-core.asm programs/parts/disk-editor-helpers.asm programs/parts/fs-mount.asm programs/parts/fs-file-ops.asm programs/parts/fs-name-tables.asm
+.PHONY: test-disk-editor-recovery
+build/disk-editor-recovery-probe.bin: tools/disk-editor-recovery-probe.asm $(DISK_EDITOR_RECOVERY_PARTS) $(SMALL_ASM)
+	mkdir -p build
+	./$(SMALL_ASM) $< $@
+
+test-disk-editor-recovery: build/disk-editor-recovery-probe.bin notes/053-disk-editor-recovery-test.c notes/053-recovery-record-faults.h notes/vm.c notes/recovery-host.h
+	$(CC) $(CFLAGS) tools/test-expand-small-asm.c -o build/test-expand-small-asm
+	$(CC) $(CFLAGS) notes/053-disk-editor-recovery-test.c -o build/disk-editor-recovery-test
+	$(CC) $(CFLAGS) -DRECOVERY_NATIVE_TEST notes/053-disk-editor-recovery-test.c -o build/disk-editor-recovery-native-test
+	python3 tools/test-disk-editor-recovery.py ./build/disk-editor-recovery-test ./build/disk-editor-recovery-native-test ./build/disk-editor-recovery-probe.bin build/disk-editor-recovery-cases.json ./build/test-expand-small-asm
+
+# Relocated connection fragments together; still not the interactive editor.
+DISK_EDITOR_COMBINED_PARTS = $(sort $(DISK_EDITOR_STORAGE_PARTS) $(DISK_EDITOR_RECOVERY_PARTS))
+.PHONY: test-disk-editor-combined
+build/disk-editor-combined-probe.bin: tools/disk-editor-combined-probe.asm $(DISK_EDITOR_COMBINED_PARTS) $(SMALL_ASM)
+	mkdir -p build
+	./$(SMALL_ASM) $< $@
+
+test-disk-editor-combined: test-disk-editor-storage test-disk-editor-recovery build/disk-editor-combined-probe.bin
+	DISK_EDITOR_PROBE=tools/disk-editor-combined-probe.asm python3 tools/test-disk-editor-storage.py ./build/disk-editor-storage-test ./build/disk-editor-storage-native-test ./build/disk-editor-combined-probe.bin build/disk-editor-combined-storage-cases.json ./build/test-expand-small-asm
+	DISK_EDITOR_PROBE=tools/disk-editor-combined-probe.asm python3 tools/test-disk-editor-recovery.py ./build/disk-editor-recovery-test ./build/disk-editor-recovery-native-test ./build/disk-editor-combined-probe.bin build/disk-editor-combined-recovery-cases.json ./build/test-expand-small-asm
+
+# Interactive editor: main and all seven included fragments form the product.
+.PHONY: run-disk-multiline-editor test-disk-multiline-editor
+programs/disk-multiline-editor.bin: programs/disk-multiline-editor.asm $(DISK_EDITOR_COMBINED_PARTS) $(SMALL_ASM)
+	./$(SMALL_ASM) $< $@
+
+run-disk-multiline-editor: $(VM) programs/disk-multiline-editor.bin
+	./$(VM) programs/disk-multiline-editor.bin
+
+test-disk-multiline-editor: $(VM) programs/disk-multiline-editor.bin build/test-expand-small-asm notes/053-disk-multiline-editor-test.c notes/053-recovery-record-faults.h notes/vm.c notes/recovery-host.h
+	$(CC) $(CFLAGS) notes/053-disk-multiline-editor-test.c -o build/disk-multiline-editor-test
+	$(CC) $(CFLAGS) -DRECOVERY_NATIVE_TEST notes/053-disk-multiline-editor-test.c -o build/disk-multiline-editor-native-test
+	python3 tools/test-disk-multiline-editor.py ./$(VM) programs/disk-multiline-editor.bin ./$(SMALL_ASM) build/disk-multiline-editor-test build/disk-multiline-editor-native-test build/test-expand-small-asm build/disk-multiline-editor-cases.json
+
+build/test-expand-small-asm: tools/test-expand-small-asm.c tools/small-asm-source.h
+	mkdir -p build
+	$(CC) $(CFLAGS) $< -o $@
