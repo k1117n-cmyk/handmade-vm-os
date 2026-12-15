@@ -7,6 +7,7 @@
 命令長: 4 byte固定
 使う命令:
   MOVI R0, address
+  SYSCALL 0
   SYSCALL 1
   SYSCALL 2
   SYSCALL 3
@@ -15,12 +16,12 @@
   JZ
   JNZ
   HALT
-読むレジスタ: R0
+読むレジスタ: R0, R1
 書くレジスタ: R0, R1
 読むメモリ: memory[R0] から 0 byte まで
 書くメモリ: なし
 PCの変化: fetch時に +4
-条件フラグの変化: なし
+条件フラグの変化: CMPでzero_flagを更新する
 成功条件: 起動メッセージを表示して入力待ちになり、hでhelp表示、qで終了メッセージを表示して停止する
 ```
 
