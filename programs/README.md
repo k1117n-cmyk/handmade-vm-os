@@ -1189,6 +1189,7 @@ make all
 vm_project="$PWD"
 vm_demo="$(mktemp -d)"
 cd "$vm_demo"
+"$vm_project/tools/create-disk-image" disk.img
 "$vm_project/handmade-vm" "$vm_project/programs/fs-console.bin"
 # mkfs YES → quit
 "$vm_project/handmade-vm" "$vm_project/programs/disk-multiline-editor.bin"
@@ -1197,8 +1198,10 @@ cd "$vm_demo"
 # show は Empty buffer.。load memo.txt → show で2行を復元
 ```
 
-作業ディレクトリのdisk.imgと.vm-recovery/を使います。初期化は媒体の内容を消すため、
-上の例は専用の空の作業場所を使ってください。editor自身は自動初期化しません。
+作業ディレクトリのdisk.imgと.vm-recovery/を使います。空の作業場所では、
+create-disk-imageでdisk.imgを作ってから、fs-consoleでmkfs YESを実行します。
+初期化は媒体の内容を消すため、上の例は専用の空の作業場所を使ってください。
+editor自身は自動初期化しません。
 起動時は0行で、自動load/saveは行いません。既定名はlines.txt、明示名は操作ごとです。
 リポジトリ直下からのmake run-disk-multiline-editorも利用でき、その作業場所の媒体を使います。
 最大8行・各63 byte、空行と末尾空行もLF形式で保存します。名前はhostファイル名へのfallbackに使いません。
